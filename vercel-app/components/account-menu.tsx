@@ -109,7 +109,7 @@ export default function AccountMenu({ user }: { user: User }) {
         ) : (
           <>
             <div className="popover-user-info">
-              <span className="popover-user-name">欢迎来到 melondy101</span>
+              <span className="popover-user-name">欢迎来到 huang-yi-dae</span>
               <span className="popover-user-email">登录后可收藏文章、管理个人资料</span>
             </div>
             <Link className="popover-link" href="/sign-in">

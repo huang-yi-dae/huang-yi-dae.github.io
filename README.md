@@ -1,6 +1,6 @@
-# melondy101.github.io
+# huang-yi-dae.github.io
 
-黄毅的个人作品集与写作站采用两套彼此独立的部署：GitHub Pages 保留静态兜底站，Vercel 承载需要服务器和数据库的账户功能。
+huang-yi-dae的个人作品集与写作站采用两套彼此独立的部署：GitHub Pages 保留静态兜底站，Vercel 承载需要服务器和数据库的账户功能。
 
 | 站点 | 用途 | 构建入口 |
 | --- | --- | --- |

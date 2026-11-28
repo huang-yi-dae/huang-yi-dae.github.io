@@ -3,13 +3,13 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "melondy101.github.io",
+      "name": "huang-yi-dae.github.io",
       "dependencies": {
         "framer-motion": "^13.4.0",
       },
     },
     "vercel-app": {
-      "name": "melondy101-dynamic-site",
+      "name": "huang-yi-dae-dynamic-site",
       "version": "1.0.0",
       "dependencies": {
         "@neondatabase/serverless": "1.1.0",
@@ -225,7 +225,7 @@
 
     "magic-string": ["magic-string@1.4.1", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-8lyCu36ErXR0J9uaGKlKQoiLZKmtI63YGLE8G2o9jyRPdr4X47LusSOwgOJOzcVtp81fTAAjxR7BwKz682Jhow=="],
 
-    "melondy101-dynamic-site": ["melondy101-dynamic-site@workspace:vercel-app"],
+    "huang-yi-dae-dynamic-site": ["huang-yi-dae-dynamic-site@workspace:vercel-app"],
 
     "motion-dom": ["motion-dom@13.3.0", "", { "dependencies": { "motion-utils": "^13.3.0" } }, "sha512-AmAnB6pHdZ1vHGzWzuzteG6Q3j1lHKeX/lbST6jGlgm0cjvLUgaCk1xhOuPMOy5SgovN6wnnUdwFrkcsus7Ftg=="],
 

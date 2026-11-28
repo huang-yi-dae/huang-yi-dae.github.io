@@ -14,7 +14,7 @@ export default function HomePage() {
     <main>
       <section className="intro">
         <div className="intro-copyblock">
-          <p className="eyebrow">黄毅 / Independent developer</p>
+          <p className="eyebrow">huang-yi-dae / Independent developer</p>
           <h1>一些还在<br />变成现实的想法。</h1>
           <p className="intro-copy">我把学习、思考与行动里容易断掉的那一步，做成能亲手体验的 AI 系统。</p>
         </div>
@@ -94,7 +94,7 @@ export default function HomePage() {
             dae201459@gmail.com ↗
           </a>
           <span className="contact-sep">/</span>
-          <a className="contact-link" href="https://github.com/melondy101" target="_blank" rel="noreferrer">
+          <a className="contact-link" href="https://github.com/huang-yi-dae" target="_blank" rel="noreferrer">
             GitHub ↗
           </a>
         </div>
