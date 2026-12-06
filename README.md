@@ -1,6 +1,6 @@
 # huang-yi-dae.github.io
 
-huang-yi-dae的个人作品集与写作站采用两套彼此独立的部署：GitHub Pages 保留静态兜底站，Vercel 承载需要服务器和数据库的账户功能。
+Dae（黄毅）的个人作品集与写作站采用两套彼此独立的部署：GitHub Pages 保留静态兜底站，Vercel 承载需要服务器和数据库的账户功能。
 
 | 站点 | 用途 | 构建入口 |
 | --- | --- | --- |
@@ -8,6 +8,16 @@ huang-yi-dae的个人作品集与写作站采用两套彼此独立的部署：Gi
 | Vercel | 登录、注册、个人资料和文章收藏 | `vercel-app/` 中的 Next.js 应用 |
 
 生产动态站使用 [baobaodae.dpdns.org](https://baobaodae.dpdns.org)。
+
+## 内容结构
+
+| 文件 | 用途 |
+| --- | --- |
+| `content/projects.json` | 「作品」列表的数据源：名称、一句话说明、细节、仓库与（可选）在线演示地址、是否出现在首页工作台、`desk` 标记控制便签位置 |
+| `content/about.json` | 「我如何做事」区块的正文：自我介绍、正在做的事、技术栈、联系方式 |
+| `content/writing/` | 文章 Markdown，复制 `_template.md` 并填写标题、日期和分类即可 |
+
+`content/projects.json` 与 `content/about.json` 同时被静态构建（`scripts/build.mjs`）和 Vercel 应用（`vercel-app/app/page.tsx`）读取，改一处即可两站同步。仓库没有部署在线演示的条目不填 `live`，页面会显示「暂无在线演示」而不是空链接。
 
 ## 本地运行
 

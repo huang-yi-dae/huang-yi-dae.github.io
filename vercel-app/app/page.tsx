@@ -1,5 +1,6 @@
 import Link from "next/link";
 import projects from "../../content/projects.json";
+import about from "../../content/about.json";
 
 const articles = [
   ["behavioral-residual-heat", "学习与行动", "行为的残余热量", "2026.05"],
@@ -14,7 +15,7 @@ export default function HomePage() {
     <main>
       <section className="intro">
         <div className="intro-copyblock">
-          <p className="eyebrow">huang-yi-dae / Independent developer</p>
+          <p className="eyebrow">Dae / Independent developer</p>
           <h1>一些还在<br />变成现实的想法。</h1>
           <p className="intro-copy">我把学习、思考与行动里容易断掉的那一步，做成能亲手体验的 AI 系统。</p>
         </div>
@@ -29,13 +30,15 @@ export default function HomePage() {
             <strong>掌握感<br />不是能力</strong>
             <span>阅读文章 ↗</span>
           </a>
-          {projects.map((project) => (
-            <a key={project.order} className={`desk-note note-${project.en.toLowerCase()}`} href={project.live} target="_blank" rel="noreferrer">
-              <small>作品 / {project.order}</small>
-              <strong>{project.en}</strong>
-              <span>在线体验 ↗</span>
-            </a>
-          ))}
+          {projects
+            .filter((project) => project.desk)
+            .map((project) => (
+              <a key={project.order} className={`desk-note note-${project.slug}`} href={project.live} target="_blank" rel="noreferrer">
+                <small>作品 / {project.order}</small>
+                <strong>{project.en}</strong>
+                <span>在线体验 ↗</span>
+              </a>
+            ))}
         </div>
       </section>
 
@@ -54,7 +57,11 @@ export default function HomePage() {
                 <div className="tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
                 <p className="links">
                   <a href={project.repo}>源码 ↗</a>
-                  <a href={project.live}>打开作品 ↗</a>
+                  {project.live ? (
+                    <a href={project.live}>打开作品 ↗</a>
+                  ) : (
+                    <span className="link-muted">暂无在线演示</span>
+                  )}
                 </p>
               </div>
             </article>
@@ -78,23 +85,47 @@ export default function HomePage() {
       </section>
 
       <section id="about" className="about">
-        <p className="eyebrow">About</p>
-        <h2>我如何做事</h2>
-        <p>先把问题做成能走通的 Demo；让 AI 提供结构、生成与检索，但不掩饰它的来源与失败；把关键选择留给使用工具的人。</p>
-        <p>我参与过 Datawhale、Watcha 等学习社区的助教与学习活动，也持续在开源与 AI 系统中学习。</p>
+        <p className="eyebrow">{about.eyebrow}</p>
+        <h2>{about.heading}</h2>
+        <p>{about.intro}</p>
+        {about.principles.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+        <h3 className="about-subheading">{about.nowHeading}</h3>
+        <ul className="about-list">
+          {about.now.map((item) => (
+            <li key={item.title}>
+              <strong>{item.title}</strong>
+              <span>{item.detail}</span>
+            </li>
+          ))}
+        </ul>
+        <h3 className="about-subheading">{about.stackHeading}</h3>
+        <div className="about-stack">
+          {about.stack.map((item) => (
+            <span key={item}>{item}</span>
+          ))}
+        </div>
         <p>
-          我也把实际使用的工具流程和项目整理方法制作成数字工具包，在
-          <a href="https://afdian.com/a/baobaodae" target="_blank" rel="noreferrer">爱发电「抱抱大鹅」</a>
-          持续更新。目前准备中的产品包括 PDF 电子书转 EPUB Agent 技能包与 AI 和数据项目经历整理包，具体可购买状态以爱发电商品页面为准。
+          {about.closing.split(about.afdianLabel).map((part, index, parts) => (
+            <span key={index}>
+              {part}
+              {index < parts.length - 1 ? (
+                <a href={about.afdianUrl} target="_blank" rel="noreferrer">
+                  {about.afdianLabel}
+                </a>
+              ) : null}
+            </span>
+          ))}
         </p>
 
         <div className="about-contact-row">
           <span className="contact-label">联系我 / Contact:</span>
-          <a className="contact-link" href="mailto:dae201459@gmail.com">
-            dae201459@gmail.com ↗
+          <a className="contact-link" href={`mailto:${about.contactEmail}`}>
+            {about.contactEmail} ↗
           </a>
           <span className="contact-sep">/</span>
-          <a className="contact-link" href="https://github.com/huang-yi-dae" target="_blank" rel="noreferrer">
+          <a className="contact-link" href={about.githubUrl} target="_blank" rel="noreferrer">
             GitHub ↗
           </a>
         </div>

@@ -5,6 +5,7 @@ const root = process.cwd();
 const contentDir = path.join(root, "content", "writing");
 const outputDir = path.join(root, "dist");
 const projects = JSON.parse(await readFile(path.join(root, "content", "projects.json"), "utf8"));
+const about = JSON.parse(await readFile(path.join(root, "content", "about.json"), "utf8"));
 
 const articleMeta = {
   "behavioral-residual-heat": { title: "行为的残余热量", category: "学习与行动", date: "2026.05" },
@@ -113,7 +114,10 @@ function shell({ title, description, body, article = false }) {
 }
 
 function projectCard(project) {
-  return `<article class="project-card project-${project.order}"><div class="project-order">/${project.order}</div><div><p class="eyebrow">${project.en}</p><h3>${project.name}</h3><p class="project-description">${project.description}</p><p>${project.detail}</p><div class="tags">${project.tags.map((tag) => `<span>${tag}</span>`).join("")}</div><p class="links"><a href="${project.repo}" target="_blank" rel="noreferrer">源码 ↗</a><a href="${project.live}" target="_blank" rel="noreferrer">打开作品 ↗</a></p></div></article>`;
+  const liveLink = project.live
+    ? `<a href="${project.live}" target="_blank" rel="noreferrer">打开作品 ↗</a>`
+    : `<span class="link-muted">暂无在线演示</span>`;
+  return `<article class="project-card project-${project.order}"><div class="project-order">/${project.order}</div><div><p class="eyebrow">${project.en}</p><h3>${project.name}</h3><p class="project-description">${project.description}</p><p>${project.detail}</p><div class="tags">${project.tags.map((tag) => `<span>${tag}</span>`).join("")}</div><p class="links"><a href="${project.repo}" target="_blank" rel="noreferrer">源码 ↗</a>${liveLink}</p></div></article>`;
 }
 
 async function build() {
@@ -149,12 +153,12 @@ async function build() {
 
   const articleCards = articles.map((article) => `<a class="article-card" href="writing/${article.slug}.html"><span>${article.category}</span><h3>${article.title}</h3><small>${article.date}</small></a>`).join("");
   const home = `<main>
-    <section class="intro"><div class="intro-copyblock"><p class="eyebrow">huang-yi-dae / Independent developer</p><h1>一些还在<br>变成现实的想法。</h1><p class="intro-copy">我把学习、思考与行动里容易断掉的那一步，做成能亲手体验的 AI 系统。</p></div><div class="desk" aria-label="探索者工作台"><a class="desk-note note-build" href="#projects"><small>正在构建</small><strong>把模糊意图<br>变成下一步</strong><span>打开作品 ↓</span></a><a class="desk-note note-think" href="#writing"><small>最近在想</small><strong>掌握感<br>不是能力</strong><span>阅读文章 ↗</span></a>${projects.map((project) => `<a class="desk-note note-${project.en.toLowerCase()}" href="${project.live}" target="_blank" rel="noreferrer"><small>作品 / ${project.order}</small><strong>${project.en}</strong><span>在线体验 ↗</span></a>`).join("")}</div></section>
+    <section class="intro"><div class="intro-copyblock"><p class="eyebrow">Dae / Independent developer</p><h1>一些还在<br>变成现实的想法。</h1><p class="intro-copy">我把学习、思考与行动里容易断掉的那一步，做成能亲手体验的 AI 系统。</p></div><div class="desk" aria-label="探索者工作台"><a class="desk-note note-build" href="#projects"><small>正在构建</small><strong>把模糊意图<br>变成下一步</strong><span>打开作品 ↓</span></a><a class="desk-note note-think" href="#writing"><small>最近在想</small><strong>掌握感<br>不是能力</strong><span>阅读文章 ↗</span></a>${projects.filter((project) => project.desk).map((project) => `<a class="desk-note note-${project.slug}" href="${project.live}" target="_blank" rel="noreferrer"><small>作品 / ${project.order}</small><strong>${project.en}</strong><span>在线体验 ↗</span></a>`).join("")}</div></section>
     <section id="projects" class="section"><p class="eyebrow">Selected work</p><h2>作品</h2><div class="projects">${projects.map(projectCard).join("")}</div></section>
     <section id="writing" class="section writing"><p class="eyebrow">Writing</p><h2>思考与笔记</h2><p class="section-copy">关于学习如何发生、行动如何延续，以及我在技术学习中留下的解释。</p><div class="article-grid">${articleCards}</div></section>
-    <section id="about" class="about"><p class="eyebrow">About</p><h2>我如何做事</h2><p>先把问题做成能走通的 Demo；让 AI 提供结构、生成与检索，但不掩饰它的来源与失败；把关键选择留给使用工具的人。</p><p>我参与过 Datawhale、Watcha 等学习社区的助教与学习活动，也持续在开源与 AI 系统中学习。</p><p>我也把实际使用的工具流程和项目整理方法制作成数字工具包，在<a href="https://afdian.com/a/baobaodae" target="_blank" rel="noreferrer">爱发电「抱抱大鹅」</a>持续更新。目前准备中的产品包括 PDF 电子书转 EPUB Agent 技能包与 AI 和数据项目经历整理包，具体可购买状态以爱发电商品页面为准。</p><div class="about-contact-row"><span class="contact-label">联系我 / Contact:</span><a class="contact-link" href="mailto:dae201459@gmail.com">dae201459@gmail.com ↗</a><span class="contact-sep">/</span><a class="contact-link" href="https://github.com/huang-yi-dae" target="_blank" rel="noreferrer">GitHub ↗</a></div></section>
+    <section id="about" class="about"><p class="eyebrow">${about.eyebrow}</p><h2>${about.heading}</h2><p>${about.intro}</p>${about.principles.map((line) => `<p>${line}</p>`).join("")}<h3 class="about-subheading">${about.nowHeading}</h3><ul class="about-list">${about.now.map((item) => `<li><strong>${item.title}</strong><span>${item.detail}</span></li>`).join("")}</ul><h3 class="about-subheading">${about.stackHeading}</h3><div class="about-stack">${about.stack.map((item) => `<span>${item}</span>`).join("")}</div><p>${about.closing.replace(about.afdianLabel, `<a href="${about.afdianUrl}" target="_blank" rel="noreferrer">${about.afdianLabel}</a>`)}</p><div class="about-contact-row"><span class="contact-label">联系我 / Contact:</span><a class="contact-link" href="mailto:${about.contactEmail}">${about.contactEmail} ↗</a><span class="contact-sep">/</span><a class="contact-link" href="${about.githubUrl}" target="_blank" rel="noreferrer">GitHub ↗</a></div></section>
   </main>`;
-  await writeFile(path.join(outputDir, "index.html"), shell({ title: "huang-yi-dae", description: "huang-yi-dae的独立开发与 AI 产品作品集", body: home }));
+  await writeFile(path.join(outputDir, "index.html"), shell({ title: "huang-yi-dae", description: "Dae 的独立开发与 AI 产品作品集", body: home }));
   await cp(path.join(root, "styles.css"), path.join(outputDir, "styles.css"));
 }
 

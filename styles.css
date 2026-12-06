@@ -59,6 +59,14 @@ h1,h2,h3 { line-height:1.15; letter-spacing:-.045em; } h1 { max-width:800px; mar
 .contact-link { color:var(--blue); font-weight:600; text-decoration:none; border-bottom:1px dashed #e6a88f; padding-bottom:1px; transition:color .15s ease, border-color .15s ease; }
 .contact-link:hover { color:#ba4719; border-bottom-style:solid; border-color:#ba4719; }
 .contact-sep { color:#b8b2a8; user-select:none; }
+.about-subheading { margin:38px 0 14px; font-size:1.28rem; letter-spacing:-.02em; }
+.about-list { list-style:none; margin:0; padding:0; display:grid; gap:14px; }
+.about-list li { display:grid; gap:4px; padding-left:16px; border-left:3px solid #dfe6da; }
+.about-list strong { font-size:1.05rem; }
+.about-list span { color:#4c5a4f; line-height:1.65; }
+.about-stack { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+.about-stack span { padding:4px 11px; background:#e8ece2; border:1px solid var(--line); border-radius:999px; font-size:.82rem; color:#354438; }
+.link-muted { color:var(--muted); font-weight:500; }
 footer { display:flex; justify-content:space-between; padding:28px 0 42px; color:var(--muted); border-top:1px solid var(--line); font-size:.9rem; }
 .article-wrap { width:min(760px, calc(100% - 40px)); margin:0 auto; padding:68px 0 110px; }.back-link { color:var(--blue); font-weight:700; }.article { margin-top:52px; }.article h1 { font-size:clamp(2.4rem,5vw,4.5rem); }.article-content { margin-top:52px; font-family:ui-serif, Georgia, "Noto Serif SC", serif; font-size:1.07rem; }.article-content h1,.article-content h2,.article-content h3 { margin:48px 0 18px; font-family:Inter, ui-sans-serif, system-ui, sans-serif; }.article-content h1 { font-size:2rem; }.article-content h2 { font-size:1.55rem; }.article-content p { margin:0 0 20px; }.article-content li { margin:8px 0; }.article-content pre { overflow:auto; padding:20px; background:#111827; color:#e5efff; border-radius:6px; font: .86rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }.article-content .math { background:#eef4ff; color:#17335c; }.article-content blockquote { margin:24px 0; padding:2px 20px; border-left:3px solid var(--blue); color:#41516b; }
 .related-articles { margin-top:64px; padding-top:48px; border-top:1px solid var(--line); }
