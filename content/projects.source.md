@@ -82,5 +82,17 @@
     "live": "",
     "desk": false,
     "tags": ["Vite", "React 18", "TypeScript", "Vitest"]
+  },
+  {
+    "order": "08",
+    "slug": "qwen3raglab",
+    "name": "qwen3-rag-lab",
+    "en": "qwen3-rag-lab",
+    "description": "跑在本机 Ollama 上的 Qwen3-0.6B 聊天 LoRA + 两层 RAG 实验台。",
+    "detail": "左侧聊天、右侧「主题 / 候选 / 结果」三屏自动轮转，把检索与生成过程都摊开给你看；附 LoRA → GGUF 烘焙复现脚本与踩坑记录。三个实验 LoRA 均未通过验收门槛，仓库保留的是失败记录与归因，不含模型权重与私有语料。",
+    "repo": "https://github.com/huang-yi-dae/qwen3-rag-lab",
+    "live": "",
+    "desk": false,
+    "tags": ["Python", "Ollama", "LoRA / GGUF", "RAG"]
   }
 ]
