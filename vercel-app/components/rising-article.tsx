@@ -70,13 +70,15 @@ function Lead({ html, active }: { html: string; active: boolean }) {
       used += Array.from(headText).length;
     }
     if (tailText) {
-      tail.push(part.type === "link" ? (
-        <a key={`tail-${index}`} href={part.href} target="_blank" rel="noreferrer">
-          {tailText}
-        </a>
-      ) : (
-        <span key={`tail-${index}`}>{tailText}</span>
-      ));
+      tail.push(
+        part.type === "link" ? (
+          <a key={`tail-${index}`} href={part.href} target="_blank" rel="noreferrer">
+            {tailText}
+          </a>
+        ) : (
+          <span key={`tail-${index}`}>{tailText}</span>
+        )
+      );
     }
   });
 
@@ -129,12 +131,12 @@ export default function RisingArticle({
     };
     const timer = window.setTimeout(() => finish(false), ritualTiming.settleMs);
     const onWheel = (event: WheelEvent) => {
-      if (performance.now() - started < 350) return;
+      if (performance.now() - started < 280) return;
       if (Math.abs(event.deltaY) < 4 && Math.abs(event.deltaX) < 4) return;
       finish(true);
     };
     const onTouch = () => {
-      if (performance.now() - started < 350) return;
+      if (performance.now() - started < 280) return;
       finish(true);
     };
     const onKey = (event: KeyboardEvent) => {
@@ -160,8 +162,8 @@ export default function RisingArticle({
   };
 
   return (
-    <div
-      className={`scroll-assembly${playing ? " is-playing" : " is-settled"}${instant ? " is-instant" : ""}`}
+    <article
+      className={`scroll-inscription${playing ? " is-playing" : " is-settled"}${instant ? " is-instant" : ""}`}
       style={{ "--unroll": `${ritualTiming.unrollMs}ms`, "--lead-rest": `${ritualTiming.leadRestDelay}ms` } as CSSProperties}
       onClick={(event) => {
         if (!playing) return;
@@ -170,68 +172,42 @@ export default function RisingArticle({
         skip();
       }}
     >
-      <div className="scroll-aura" aria-hidden="true" />
-      <div className="scroll-motes" aria-hidden="true">
-        {Array.from({ length: 6 }, (_, index) => (
-          <span key={index} className="scroll-mote" style={{ animationDelay: `${index * 0.7}s` }} />
-        ))}
-      </div>
-      <div className="scroll-shadow" aria-hidden="true" />
-      <div className="scroll-float">
-        <div className="rod" aria-hidden="true">
-          <span className="knob" />
-          <span className="shaft"><span className="shaft-sheen" /></span>
-          <span className="knob" />
-        </div>
-        <article className="scroll-paper">
-          <span className="silk-edge silk-left" aria-hidden="true" />
-          <span className="silk-edge silk-right" aria-hidden="true" />
-          <span className="silk-sheen" aria-hidden="true" />
-          <div className="scroll-copy">
-            <p className="scroll-meta">
-              <span>{category}</span>
-              {date ? <span>{date}</span> : null}
-            </p>
-            <h1>
-              <GlyphRun
-                text={title}
-                active={playing}
-                duration={ritualTiming.titleDuration}
-                delayFor={(index) => ritualTiming.titleStart + index * step}
-              />
-            </h1>
-            {playing ? (
-              <button type="button" className="skip-hint" onClick={skip}>
-                跳过开卷
-              </button>
-            ) : null}
-            {lead ? <Lead html={contentHtml} active={playing} /> : null}
-            <div className="scroll-rest">
-              <div className="article-content" dangerouslySetInnerHTML={{ __html: restHtml }} />
-              {related.length > 0 ? (
-                <section className="related-articles">
-                  <p className="eyebrow">Related</p>
-                  <h2>相关阅读</h2>
-                  <div className="related-grid">
-                    {related.map((item) => (
-                      <Link key={item.slug} href={`/writing/${item.slug}`} className="related-card">
-                        <span>{item.category}</span>
-                        <h3>{item.title}</h3>
-                        <small>{item.date}</small>
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              ) : null}
+      <p className="scroll-meta">
+        <span>{category}</span>
+        {date ? <span>{date}</span> : null}
+      </p>
+      <h1>
+        <GlyphRun
+          text={title}
+          active={playing}
+          duration={ritualTiming.titleDuration}
+          delayFor={(index) => ritualTiming.titleStart + index * step}
+        />
+      </h1>
+      {playing ? (
+        <button type="button" className="skip-hint" onClick={skip}>
+          跳过开卷
+        </button>
+      ) : null}
+      {lead ? <Lead html={contentHtml} active={playing} /> : null}
+      <div className="scroll-rest">
+        <div className="article-content" dangerouslySetInnerHTML={{ __html: restHtml }} />
+        {related.length > 0 ? (
+          <section className="related-articles">
+            <p className="eyebrow">Related</p>
+            <h2>相关阅读</h2>
+            <div className="related-grid">
+              {related.map((item) => (
+                <Link key={item.slug} href={`/writing/${item.slug}`} className="related-card" prefetch>
+                  <span>{item.category}</span>
+                  <h3>{item.title}</h3>
+                  <small>{item.date}</small>
+                </Link>
+              ))}
             </div>
-          </div>
-        </article>
-        <div className="rod" aria-hidden="true">
-          <span className="knob" />
-          <span className="shaft"><span className="shaft-sheen shaft-sheen-late" /></span>
-          <span className="knob" />
-        </div>
+          </section>
+        ) : null}
       </div>
-    </div>
+    </article>
   );
 }
