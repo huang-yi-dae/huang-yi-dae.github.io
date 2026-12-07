@@ -12,7 +12,8 @@ const articleMeta = {
   "purposeful-concept-expansion": { title: "没有明确目的的概念扩张", category: "学习与行动", date: "2026.05" },
   "mastery-is-not-ability": { title: "掌握感不是能力", category: "学习与行动", date: "2026.06" },
   "thinking-is-not-action": { title: "思考代替行动", category: "学习与行动", date: "2026.05" },
-  "lagrange-duality": { title: "Where the Name ‘Lagrange Duality’ Comes From", category: "技术笔记", date: "2026.03", lang: "en" }
+  "lagrange-duality": { title: "Where the Name ‘Lagrange Duality’ Comes From", category: "技术笔记", date: "2026.03", lang: "en" },
+  "why-binding-a-folder-is-not-a-sandbox": { title: "为什么绑定一个文件夹不算沙箱", category: "技术笔记", date: "2026.12" }
 };
 
 function escapeHtml(value) {

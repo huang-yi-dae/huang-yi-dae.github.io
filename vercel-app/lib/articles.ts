@@ -15,7 +15,8 @@ const articleMeta: Record<string, { title: string; category: string; date: strin
   "purposeful-concept-expansion": { title: "没有明确目的的概念扩张", category: "学习与行动", date: "2026.05" },
   "mastery-is-not-ability": { title: "掌握感不是能力", category: "学习与行动", date: "2026.06" },
   "thinking-is-not-action": { title: "思考代替行动", category: "学习与行动", date: "2026.05" },
-  "lagrange-duality": { title: "Where the Name ‘Lagrange Duality’ Comes From", category: "技术笔记", date: "2026.03", lang: "en" }
+  "lagrange-duality": { title: "Where the Name ‘Lagrange Duality’ Comes From", category: "技术笔记", date: "2026.03", lang: "en" },
+  "why-binding-a-folder-is-not-a-sandbox": { title: "为什么绑定一个文件夹不算沙箱", category: "技术笔记", date: "2026.12" }
 };
 
 function escapeHtml(value: string): string {
@@ -209,7 +210,8 @@ export function getAllArticles(): { slug: string; title: string; category: strin
     { slug: "purposeful-concept-expansion", category: "学习与行动", title: "没有明确目的的概念扩张", date: "2026.05" },
     { slug: "mastery-is-not-ability", category: "学习与行动", title: "掌握感不是能力", date: "2026.06" },
     { slug: "thinking-is-not-action", category: "学习与行动", title: "思考代替行动", date: "2026.05" },
-    { slug: "lagrange-duality", category: "技术笔记", title: "Where the Name ‘Lagrange Duality’ Comes From", date: "2026.03" }
+    { slug: "lagrange-duality", category: "技术笔记", title: "Where the Name ‘Lagrange Duality’ Comes From", date: "2026.03" },
+    { slug: "why-binding-a-folder-is-not-a-sandbox", category: "技术笔记", title: "为什么绑定一个文件夹不算沙箱", date: "2026.12" }
   ];
 }
 
