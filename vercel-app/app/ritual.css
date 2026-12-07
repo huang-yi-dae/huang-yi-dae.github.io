@@ -212,13 +212,13 @@ button.seal:focus-visible {
   border-style: dashed;
 }
 
-button.talisman:hover {
+button.talisman:hover:not(.is-open):not(:focus-visible) {
   background: rgba(18, 12, 8, 0.78);
   color: var(--gold);
 }
 
-.talisman:focus-visible,
-.talisman.is-open {
+button.talisman:focus-visible,
+button.talisman.is-open {
   z-index: 5;
   color: #fff6df;
   background: rgba(62, 38, 14, 0.92);
@@ -483,27 +483,165 @@ button.skip-hint:focus-visible {
 
 .scroll-assembly {
   position: relative;
+  padding: 28px 4px 36px;
 }
 
-.roller {
-  height: 16px;
+.scroll-aura {
+  position: absolute;
+  z-index: 0;
+  left: 6%;
+  right: 6%;
+  top: 0;
+  height: 460px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, rgba(230, 177, 90, 0.22), rgba(120, 72, 24, 0.06) 46%, transparent 72%);
+  filter: blur(6px);
+  animation: aura-pulse 7.5s ease-in-out infinite;
+}
+
+.scroll-shadow {
+  position: absolute;
+  z-index: 0;
+  left: 16%;
+  right: 16%;
+  bottom: 8px;
+  height: 28px;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), transparent 70%);
+  filter: blur(1px);
+  animation: shadow-breathe 8.8s ease-in-out infinite;
+}
+
+.scroll-motes {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.scroll-mote {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 226, 170, 0.85);
+  box-shadow: 0 0 8px rgba(255, 210, 130, 0.8);
+  animation: mote-drift 8.5s ease-in-out infinite;
+}
+
+.scroll-mote:nth-child(1) { top: 18%; left: 8%; }
+.scroll-mote:nth-child(2) { top: 46%; right: 6%; animation-duration: 11s; }
+.scroll-mote:nth-child(3) { bottom: 22%; left: 14%; animation-duration: 9.4s; }
+.scroll-mote:nth-child(4) { top: 12%; right: 18%; width: 2px; height: 2px; }
+.scroll-mote:nth-child(5) { bottom: 30%; right: 10%; }
+.scroll-mote:nth-child(6) { top: 64%; left: 4%; width: 2px; height: 2px; animation-duration: 12s; }
+
+.scroll-float {
+  position: relative;
+  z-index: 1;
+}
+
+.is-playing .scroll-float {
+  animation: scroll-arrive 1100ms cubic-bezier(0.16, 0.84, 0.28, 1) both;
+}
+
+.is-settled .scroll-float {
+  animation: scroll-hover 9s ease-in-out infinite;
+}
+
+.rod {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: 30px;
+}
+
+.shaft {
+  position: relative;
+  flex: 1;
+  height: 15px;
+  overflow: hidden;
   border-radius: 999px;
   background:
-    radial-gradient(circle at 14px 50%, #6a4a1e 0 6px, transparent 7px),
-    radial-gradient(circle at calc(100% - 14px) 50%, #6a4a1e 0 6px, transparent 7px),
-    linear-gradient(#f3e0a6, #c49245 42%, #f8e7b8 52%, #8d5e28);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    linear-gradient(180deg, #fff6d0 0%, #f3d98a 16%, #d7a44a 40%, #8d5a22 56%, #f0d48a 74%, #6a4216 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -3px 4px rgba(48, 24, 6, 0.55),
+    0 6px 10px rgba(0, 0, 0, 0.28);
+}
+
+.shaft-sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -30%;
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 236, 0.85), transparent);
+  animation: rod-glint 6.2s ease-in-out infinite;
+}
+
+.shaft-sheen-late {
+  animation-delay: 1.8s;
+}
+
+.knob {
+  width: 18px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff8dc, #ecc56a 26%, #a56b28 58%, #4e3012 100%);
+  box-shadow:
+    inset -2px -3px 4px rgba(40, 18, 4, 0.45),
+    inset 1px 1px 2px rgba(255, 244, 210, 0.7),
+    0 4px 6px rgba(0, 0, 0, 0.35);
 }
 
 .scroll-paper {
-  padding: 28px 36px 16px;
+  position: relative;
+  z-index: 1;
+  margin: -9px 22px;
+  overflow: hidden;
   color: var(--ink);
   background:
-    radial-gradient(900px 240px at 50% 0%, rgba(255, 214, 140, 0.08), transparent 55%),
-    linear-gradient(#2a2016, #221910 30%, #1a130e);
-  border-right: 1px solid rgba(230, 177, 90, 0.28);
-  border-left: 1px solid rgba(230, 177, 90, 0.28);
-  box-shadow: 0 0 70px rgba(170, 110, 36, 0.08);
+    linear-gradient(90deg, rgba(28, 14, 6, 0.55) 0%, rgba(255, 214, 150, 0.05) 12%, transparent 28%, rgba(255, 236, 200, 0.04) 50%, transparent 72%, rgba(28, 14, 6, 0.6) 100%),
+    linear-gradient(180deg, #4a3524 0%, #322418 16%, #271c14 100%);
+  box-shadow:
+    inset 0 14px 16px rgba(0, 0, 0, 0.22),
+    inset 0 -14px 16px rgba(0, 0, 0, 0.24);
+}
+
+.scroll-copy {
+  position: relative;
+  z-index: 1;
+  padding: 26px 40px 18px;
+}
+
+.silk-edge {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  pointer-events: none;
+  opacity: 0.8;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='56' viewBox='0 0 16 56'%3E%3Cpath d='M8 0c5 7-5 12 0 18s5 11 0 18-5 12 0 20' fill='none' stroke='%23e6b15a' stroke-width='1.15' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 16px 56px;
+  animation: edge-flow 8s linear infinite;
+}
+
+.silk-left { left: 2px; }
+.silk-right { right: 2px; transform: scaleX(-1); }
+
+.silk-sheen {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 42%, rgba(255, 236, 190, 0.2) 50%, transparent 58%);
+  background-size: 240% 100%;
+  mix-blend-mode: screen;
+  animation: silk-glint 6.8s ease-in-out infinite;
 }
 
 .scroll-meta {
@@ -518,7 +656,7 @@ button.skip-hint:focus-visible {
   margin: 0 0 8px;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-size: clamp(1.7rem, 3.2vw, 2.55rem);
   font-weight: 500;
   letter-spacing: 0.04em;
   line-height: 1.35;
@@ -562,7 +700,7 @@ blockquote.article-lead {
   opacity: 0;
   color: var(--gold-bright);
   text-shadow: 0 0 12px rgba(255, 210, 120, 0.9);
-  transform: translateY(0.85em);
+    transform: translateY(0.42em);
   animation-name: glyph-rise;
   animation-timing-function: cubic-bezier(0.16, 0.84, 0.32, 1);
   animation-fill-mode: forwards;
@@ -573,7 +711,7 @@ blockquote.article-lead {
     opacity: 0;
     color: #ffe7a3;
     text-shadow: 0 0 16px rgba(255, 214, 120, 0.95);
-    transform: translateY(0.9em);
+    transform: translateY(0.42em);
   }
   55% {
     opacity: 1;
@@ -605,6 +743,47 @@ blockquote.article-lead {
 .is-playing .scroll-paper {
   overflow: hidden;
   animation: paper-unroll var(--unroll, 880ms) cubic-bezier(0.16, 0.84, 0.28, 1) both;
+}
+
+@keyframes scroll-arrive {
+  0% { opacity: 0; transform: translateY(-42px) rotate(-2.4deg) scale(0.94); filter: blur(1.5px); }
+  68% { opacity: 1; filter: blur(0); transform: translateY(8px) rotate(0.5deg) scale(1); }
+  100% { opacity: 1; filter: none; transform: none; }
+}
+
+@keyframes scroll-hover {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes aura-pulse {
+  0%, 100% { opacity: 0.62; }
+  50% { opacity: 1; }
+}
+
+@keyframes shadow-breathe {
+  0%, 100% { transform: scaleX(1); opacity: 0.7; }
+  50% { transform: scaleX(0.86); opacity: 0.38; }
+}
+
+@keyframes mote-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.3; }
+  50% { transform: translate3d(8px, -16px, 0); opacity: 0.9; }
+}
+
+@keyframes rod-glint {
+  0%, 42% { transform: translateX(0); opacity: 0; }
+  55% { opacity: 1; }
+  78%, 100% { transform: translateX(420%); opacity: 0; }
+}
+
+@keyframes edge-flow {
+  to { background-position-y: 56px; }
+}
+
+@keyframes silk-glint {
+  0%, 48% { background-position: 140% 0; }
+  100% { background-position: -50% 0; }
 }
 
 @keyframes paper-unroll {
@@ -796,8 +975,21 @@ blockquote.article-lead {
     border-left: 0;
   }
 
+  .scroll-copy {
+    padding: 20px 16px 12px;
+  }
+
   .scroll-paper {
-    padding: 20px 18px 12px;
+    margin-right: 14px;
+    margin-left: 14px;
+  }
+
+  .scroll-mote:nth-child(n + 4) {
+    display: none;
+  }
+
+  .is-settled .scroll-float {
+    animation-duration: 11s;
   }
 
   .scroll-stage {
@@ -811,8 +1003,20 @@ blockquote.article-lead {
   .glyph-rise,
   .is-playing .scroll-paper,
   .is-playing .lead-rest,
-  .is-settled .scroll-rest {
+  .is-settled .scroll-rest,
+  .scroll-float,
+  .scroll-aura,
+  .scroll-shadow,
+  .shaft-sheen,
+  .silk-sheen,
+  .silk-edge,
+  .scroll-mote {
     animation: none !important;
+  }
+
+  .scroll-float,
+  .scroll-mote {
+    transform: none !important;
   }
 
   .talisman {
