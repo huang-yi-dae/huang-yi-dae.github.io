@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import HaloCanvas from "@/components/halo-canvas";
 import type { HaloNode, HaloSeal } from "@/lib/halo";
 
@@ -70,7 +71,7 @@ function HaloPanel({ node, onClose }: { node: HaloNode; onClose: () => void }) {
     };
   }, []);
 
-  return (
+  const panel = (
     <div className="halo-panel-backdrop" onClick={onClose}>
       <div
         ref={panelRef}
@@ -134,6 +135,11 @@ function HaloPanel({ node, onClose }: { node: HaloNode; onClose: () => void }) {
       </div>
     </div>
   );
+
+  // Portal out of the silk vessel so fixed positioning covers the viewport
+  // (vessel uses contain + transform, which otherwise traps position:fixed).
+  if (typeof document === "undefined") return null;
+  return createPortal(panel, document.body);
 }
 
 export default function HaloStage({ seal, nodes }: { seal: HaloSeal; nodes: HaloNode[] }) {
