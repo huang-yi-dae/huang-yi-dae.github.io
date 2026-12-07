@@ -215,6 +215,32 @@ export function getAllArticles(): { slug: string; title: string; category: strin
   ];
 }
 
+function decodeHtml(value: string): string {
+  return value
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, "\"")
+    .replace(/&#39;/g, "'");
+}
+
+export function getArticleExcerpt(slug: string, max = 240): string {
+  const article = getArticle(slug);
+  if (!article) return "";
+  const withoutAsides = article.contentHtml
+    .replace(/<blockquote>[\s\S]*?<\/blockquote>/g, " ")
+    .replace(/<pre[\s\S]*?<\/pre>/g, " ");
+  const paragraph = withoutAsides.match(/<p>([\s\S]*?)<\/p>/);
+  const source = paragraph?.[1] ?? withoutAsides;
+  const text = decodeHtml(source.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const pause = Math.max(cut.lastIndexOf("。"), cut.lastIndexOf("，"), cut.lastIndexOf(". "), cut.lastIndexOf(" "));
+  const base = pause > max * 0.55 ? cut.slice(0, pause + (cut[pause] === " " ? 0 : 1)) : cut;
+  return `${base.replace(/[，。,.\s]+$/, "")}…`;
+}
+
 export function getRelatedArticles(currentSlug: string, limit = 3): { slug: string; title: string; category: string; date: string }[] {
   const all = getAllArticles();
   const current = all.find((a) => a.slug === currentSlug);

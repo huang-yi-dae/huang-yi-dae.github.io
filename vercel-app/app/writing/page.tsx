@@ -5,15 +5,15 @@ export default function WritingPage() {
   const articles = getAllArticles();
 
   return (
-    <main className="shell">
-      <div className="article-top-nav" style={{ marginBottom: "20px" }}>
+    <main className="shell writing-index">
+      <div className="article-top-nav">
         <Link className="back-link" href="/">
-          ← 返回首页
+          ← 光环
         </Link>
       </div>
       <p className="eyebrow">Writing</p>
       <h1>思考与笔记</h1>
-      <p className="section-copy" style={{ margin: "0 0 32px", color: "#6b7366" }}>
+      <p className="section-copy writing-lead">
         关于学习如何发生、行动如何延续，以及我在技术学习中留下的解释。
       </p>
       <div className="article-grid">
