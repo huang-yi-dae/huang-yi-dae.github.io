@@ -140,12 +140,13 @@ function HaloPanel({ node, onClose }: { node: HaloNode; onClose: () => void }) {
   return createPortal(panel, document.body);
 }
 
-function uvFromOrbit(angle: number, orbit: "inner" | "outer") {
-  const radius = orbit === "inner" ? 0.18 : 0.34;
-  return {
-    u: 0.5 + Math.cos(angle) * radius,
-    v: 0.48 + Math.sin(angle) * radius * 0.92
-  };
+function uvFromOrbit(angle: number, orbit: "inner" | "outer", stageWidth: number) {
+  // Keep rings outside the seal, and keep the bottom clear of the caption.
+  const sealClear = Math.min(0.46, Math.max(0.22, 190 / Math.max(stageWidth, 1)));
+  const radius = orbit === "inner" ? sealClear : Math.min(0.44, sealClear + 0.11);
+  const u = 0.5 + Math.cos(angle) * radius;
+  const v = Math.min(0.66, Math.max(0.26, 0.43 + Math.sin(angle) * radius * 0.58));
+  return { u, v };
 }
 
 export default function HaloStage({ seal, nodes }: { seal: HaloSeal; nodes: HaloNode[] }) {
@@ -170,26 +171,27 @@ export default function HaloStage({ seal, nodes }: { seal: HaloSeal; nodes: Halo
         const el = nodeRefs.current.get(node.id);
         if (!el) return;
         const angle = orbitAngle(nodes, node);
-        const uv = uvFromOrbit(angle, node.orbit);
+        const uv = uvFromOrbit(angle, node.orbit, bounds.width);
         const s = surface.sample(uv.u, uv.v);
         const openBoost = openId === node.id ? 1.1 : 1;
         el.style.transform = `translate3d(${s.x}px, ${s.y}px, ${s.z}px) translate(-50%, -50%) rotateX(${s.rotateX}deg) rotateY(${s.rotateY}deg) scale(${(0.78 + s.scale * 0.34) * openBoost})`;
         el.style.opacity = String(0.78 + s.shade * 0.22);
-        el.style.zIndex = String(20 + Math.round(s.z + 50));
+        el.style.zIndex = String(30 + Math.round(s.z + 20));
         el.style.filter = `brightness(${0.88 + s.shade * 0.22})`;
         el.classList.add("is-placed");
       });
 
       if (sealRef.current) {
-        const s = surface.sample(0.5, 0.48);
+        const s = surface.sample(0.5, 0.45);
         sealRef.current.style.transform = `translate3d(${s.x}px, ${s.y}px, ${s.z + 8}px) translate(-50%, -50%) rotateX(${s.rotateX * 0.65}deg) rotateY(${s.rotateY * 0.65}deg) scale(${0.88 + s.scale * 0.28})`;
-        sealRef.current.style.zIndex = String(60 + Math.round(s.z));
+        sealRef.current.style.zIndex = "240";
         sealRef.current.classList.add("is-placed");
       }
 
       if (footRef.current) {
-        const s = surface.sample(0.5, 0.88);
+        const s = surface.sample(0.5, 0.9);
         footRef.current.style.transform = `translate3d(${s.x}px, ${s.y}px, 0) translate(-50%, -50%)`;
+        footRef.current.style.zIndex = "230";
         footRef.current.classList.add("is-placed");
         footRef.current.style.opacity = "1";
       }

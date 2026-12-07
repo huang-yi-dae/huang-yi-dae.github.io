@@ -1369,8 +1369,8 @@ button.talisman.talisman-on-silk:focus-visible {
 }
 
 .seal-on-silk {
-  width: 138px;
-  height: 138px;
+  width: 118px;
+  height: 118px;
   color: #6a2a08;
   background:
     radial-gradient(circle at 50% 40%, rgba(255, 230, 170, 0.95), rgba(210, 140, 60, 0.88) 58%, rgba(120, 60, 18, 0.9));
@@ -1476,11 +1476,40 @@ button.talisman.talisman-on-silk:focus-visible {
 .silk-article .article-content h3,
 .silk-article .article-content h4,
 .silk-article .article-content a,
-.silk-article .glyph-rise,
 .silk-realm.silk-article .article-content h2,
 .silk-realm.silk-article .article-content h3,
 .silk-realm.silk-article .article-content a {
   color: #8a3d12 !important;
+}
+
+/* Opening glyphs use a cream-silk keyframe so gold can play, then settle to ink. */
+.silk-article .glyph-rise {
+  animation-name: glyph-rise-on-silk;
+}
+
+@keyframes glyph-rise-on-silk {
+  0% {
+    opacity: 0;
+    color: #f0c45a;
+    text-shadow: 0 0 14px rgba(210, 140, 40, 0.55);
+    transform: translateY(0.42em);
+  }
+  55% {
+    opacity: 1;
+    color: #c9891a;
+    text-shadow: 0 0 10px rgba(200, 130, 30, 0.4);
+  }
+  100% {
+    opacity: 1;
+    color: #241408;
+    text-shadow: none;
+    transform: translateY(0);
+  }
+}
+
+.silk-article .is-settled .glyph-rise,
+.silk-article .is-instant .glyph-rise {
+  color: #241408;
 }
 
 .silk-article .article-content blockquote {
@@ -1524,8 +1553,13 @@ button.talisman.talisman-on-silk:focus-visible {
   }
 
   .seal-on-silk {
-    width: 108px;
-    height: 108px;
+    width: 96px;
+    height: 96px;
+  }
+
+  .talisman-on-silk {
+    width: 48px;
+    min-height: 56px;
   }
 
   .silk-article .silk-content,

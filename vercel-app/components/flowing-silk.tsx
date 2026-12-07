@@ -230,11 +230,16 @@ export default function FlowingSilk({
       const x = (event.clientX - bounds.left) / Math.max(1, bounds.width);
       const y = (event.clientY - bounds.top) / Math.max(1, bounds.height);
       const prev = mouseRef.current;
+      // First enter must not treat the jump from the default center as velocity.
+      if (!prev.active) {
+        mouseRef.current = { x, y, vx: 0, vy: 0, active: true };
+        return;
+      }
       mouseRef.current = {
         x,
         y,
-        vx: x - prev.x,
-        vy: y - prev.y,
+        vx: clamp(x - prev.x, -0.1, 0.1),
+        vy: clamp(y - prev.y, -0.1, 0.1),
         active: true
       };
     };
@@ -287,12 +292,13 @@ export default function FlowingSilk({
         if (mouse.active) {
           const dx = u - mouse.x;
           const dy = v - mouse.y;
-          const dist = Math.hypot(dx * 1.2, dy * 1.05);
-          const influence = Math.exp(-dist * dist * 9);
-          const push = influence * 72;
-          p.vx += mouse.vx * push * w * 0.55;
-          p.vy += mouse.vy * push * h * 0.55 + influence * -16;
-          p.vz += influence * (28 + Math.hypot(mouse.vx, mouse.vy) * 140);
+          const dist = Math.hypot(dx * 1.25, dy * 1.1);
+          const influence = Math.exp(-dist * dist * 10);
+          // mouse.vx/vy are already stage fractions — do not multiply by w/h again.
+          const speed = Math.hypot(mouse.vx, mouse.vy);
+          p.vx += mouse.vx * influence * 22;
+          p.vy += mouse.vy * influence * 22 + influence * -5;
+          p.vz += influence * (10 + speed * 55);
         }
 
         p.vx *= damp;
