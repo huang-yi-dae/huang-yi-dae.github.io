@@ -1241,3 +1241,302 @@ blockquote.article-lead {
 .is-instant .scroll-rest {
   display: block !important;
 }
+
+/* —— Flowing curved silk (no rods) —— */
+.silk-flowing,
+.silk-halo .silk-flowing.silk-vessel,
+.silk-article .silk-flowing.silk-vessel,
+.silk-index .silk-flowing.silk-vessel {
+  position: relative;
+  z-index: 1;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  min-height: min(86svh, 920px);
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  animation: vessel-arrive 380ms cubic-bezier(0.16, 0.84, 0.28, 1) both;
+  contain: layout;
+}
+
+.flowing-silk-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-radius: 4px;
+  filter: drop-shadow(0 28px 40px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 48px rgba(210, 120, 48, 0.18));
+}
+
+.silk-face-live {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.silk-face-live .silk-nav,
+.silk-face-live .silk-content,
+.silk-face-live .halo-stage,
+.silk-face-live .talisman,
+.silk-face-live .seal,
+.silk-face-live a,
+.silk-face-live button {
+  pointer-events: auto;
+}
+
+.silk-halo .silk-flowing {
+  min-height: calc(100svh - 96px);
+}
+
+.silk-halo .silk-face-live,
+.silk-halo .silk-content {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+/* Transform is driven each frame by the silk sampler — do not override it in :hover. */
+@media (hover: hover) {
+  button.talisman.talisman-on-silk:hover {
+    animation: none;
+  }
+}
+
+button.talisman.talisman-on-silk.is-open,
+button.talisman.talisman-on-silk:focus-visible {
+  animation: none;
+}
+
+.halo-stage-curved {
+  position: absolute;
+  inset: 0;
+  min-height: 100%;
+  overflow: visible;
+  background: transparent;
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.talisman-on-silk,
+.seal-on-silk,
+.halo-foot-live {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: none;
+  transform-origin: center center;
+  backface-visibility: hidden;
+  opacity: 0;
+}
+
+.talisman-on-silk.is-placed,
+.seal-on-silk.is-placed,
+.halo-foot-live.is-placed {
+  opacity: 1;
+}
+
+.talisman-on-silk {
+  width: 78px;
+  min-height: 88px;
+  color: #5a3010;
+  background:
+    linear-gradient(160deg, rgba(255, 236, 200, 0.92), rgba(232, 188, 120, 0.82) 48%, rgba(170, 110, 48, 0.88));
+  border: 1px solid rgba(120, 54, 18, 0.55);
+  box-shadow:
+    0 10px 22px rgba(40, 18, 4, 0.28),
+    inset 0 1px 0 rgba(255, 250, 230, 0.7);
+}
+
+.talisman-on-silk .talisman-glyph {
+  color: #6a2e0c;
+  text-shadow: 0 1px 0 rgba(255, 240, 210, 0.55);
+}
+
+.talisman-on-silk .talisman-label,
+.talisman-on-silk .talisman-ph {
+  color: #7a4a22;
+}
+
+.seal-on-silk {
+  width: 138px;
+  height: 138px;
+  color: #6a2a08;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(255, 230, 170, 0.95), rgba(210, 140, 60, 0.88) 58%, rgba(120, 60, 18, 0.9));
+  border: 1.5px solid rgba(120, 48, 12, 0.7);
+  box-shadow:
+    0 0 0 4px rgba(255, 220, 160, 0.28),
+    0 16px 36px rgba(40, 16, 4, 0.35),
+    inset 0 0 24px rgba(255, 244, 210, 0.35);
+}
+
+.seal-on-silk .seal-char {
+  color: #5c2408;
+  text-shadow: 0 0 18px rgba(255, 200, 110, 0.55);
+}
+
+.seal-on-silk .seal-name {
+  color: #7a3a12;
+}
+
+@media (hover: hover) {
+  button.talisman-on-silk:hover,
+  button.talisman-on-silk.is-open,
+  button.talisman-on-silk:focus-visible {
+    color: #3f1804;
+    background:
+      linear-gradient(160deg, rgba(255, 244, 220, 0.98), rgba(240, 190, 110, 0.95) 50%, rgba(190, 110, 42, 0.92));
+    border-color: rgba(90, 36, 8, 0.75);
+    box-shadow:
+      0 14px 30px rgba(40, 18, 4, 0.35),
+      0 0 24px rgba(255, 190, 90, 0.35);
+  }
+}
+
+.halo-foot-live {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: auto;
+  bottom: auto;
+  width: max-content;
+  max-width: min(70%, 420px);
+  color: #5a3418;
+  text-shadow: 0 1px 0 rgba(255, 240, 210, 0.45);
+}
+
+.halo-foot-live p {
+  color: #4a2810;
+}
+
+.halo-foot-live .halo-hint {
+  color: #7a5230;
+}
+
+/* Article / index: readable dark ink on living cream silk */
+.silk-article .silk-flowing,
+.silk-index .silk-flowing {
+  min-height: min(88svh, 980px);
+}
+
+.silk-article .silk-face-live,
+.silk-index .silk-face-live {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  pointer-events: auto;
+  color: #2c1a0c;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.silk-article .scroll-inscription,
+.silk-index .writing-index-inner {
+  color: #2c1a0c;
+}
+
+.silk-article .silk-content,
+.silk-index .silk-content {
+  position: relative;
+  z-index: 2;
+  padding: 28px 34px 48px;
+  color: #2c1a0c;
+}
+
+.silk-article .back-link,
+.silk-index .back-link,
+.silk-article .scroll-meta,
+.silk-article .halo-kicker,
+.silk-index .eyebrow {
+  color: #8a4a1c;
+}
+
+.silk-article .scroll-inscription h1,
+.silk-index .writing-index-inner h1,
+.silk-article .article-content,
+.silk-article .article-lead,
+.silk-article .related-articles h2,
+.silk-realm.silk-article .article-content,
+.silk-realm.silk-article .article-lead {
+  color: #241408 !important;
+}
+
+.silk-article .article-content h2,
+.silk-article .article-content h3,
+.silk-article .article-content h4,
+.silk-article .article-content a,
+.silk-article .glyph-rise,
+.silk-realm.silk-article .article-content h2,
+.silk-realm.silk-article .article-content h3,
+.silk-realm.silk-article .article-content a {
+  color: #8a3d12 !important;
+}
+
+.silk-article .article-content blockquote {
+  color: #3a2414;
+  background: rgba(120, 60, 20, 0.06);
+  border-left-color: #c45a28;
+}
+
+.silk-article .article-content code {
+  color: #7a3410;
+  background: rgba(120, 60, 20, 0.08);
+}
+
+.silk-article .article-content pre {
+  color: #f6edd8;
+  background: #2a1a10;
+}
+
+.silk-article .related-card,
+.silk-article .article-card,
+.silk-index .article-card {
+  color: #2c1a0c;
+  background: rgba(255, 236, 200, 0.42);
+  border-color: rgba(150, 70, 30, 0.35);
+}
+
+.silk-article .vessel-rod,
+.silk-halo .vessel-rod,
+.silk-index .vessel-rod {
+  display: none !important;
+}
+
+@media (max-width: 720px) {
+  .silk-flowing {
+    min-height: max(620px, calc(100svh - 88px));
+  }
+
+  .talisman-on-silk {
+    width: 54px;
+    min-height: 64px;
+  }
+
+  .seal-on-silk {
+    width: 108px;
+    height: 108px;
+  }
+
+  .silk-article .silk-content,
+  .silk-index .silk-content {
+    padding: 18px 16px 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .talisman-on-silk,
+  .seal-on-silk {
+    transition: none;
+  }
+}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import HaloCanvas from "@/components/halo-canvas";
+import { useSilkSurface } from "@/components/flowing-silk";
 import type { HaloNode, HaloSeal } from "@/lib/halo";
 
 function orbitAngle(nodes: HaloNode[], node: HaloNode): number {
@@ -136,64 +136,112 @@ function HaloPanel({ node, onClose }: { node: HaloNode; onClose: () => void }) {
     </div>
   );
 
-  // Portal out of the silk vessel so fixed positioning covers the viewport
-  // (vessel uses contain + transform, which otherwise traps position:fixed).
   if (typeof document === "undefined") return null;
   return createPortal(panel, document.body);
+}
+
+function uvFromOrbit(angle: number, orbit: "inner" | "outer") {
+  const radius = orbit === "inner" ? 0.18 : 0.34;
+  return {
+    u: 0.5 + Math.cos(angle) * radius,
+    v: 0.48 + Math.sin(angle) * radius * 0.92
+  };
 }
 
 export default function HaloStage({ seal, nodes }: { seal: HaloSeal; nodes: HaloNode[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const open = nodes.find((node) => node.id === openId) ?? null;
   const intro = nodes.find((node) => node.kind === "intro");
+  const surface = useSilkSurface();
+  const stageRef = useRef<HTMLElement>(null);
+  const nodeRefs = useRef(new Map<string, HTMLButtonElement>());
+  const sealRef = useRef<HTMLButtonElement>(null);
+  const footRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!surface) return;
+    const place = () => {
+      const stage = stageRef.current;
+      if (!stage) return;
+      const bounds = stage.getBoundingClientRect();
+      if (bounds.width < 2 || bounds.height < 2) return;
+
+      nodes.forEach((node) => {
+        const el = nodeRefs.current.get(node.id);
+        if (!el) return;
+        const angle = orbitAngle(nodes, node);
+        const uv = uvFromOrbit(angle, node.orbit);
+        const s = surface.sample(uv.u, uv.v);
+        const openBoost = openId === node.id ? 1.1 : 1;
+        el.style.transform = `translate3d(${s.x}px, ${s.y}px, ${s.z}px) translate(-50%, -50%) rotateX(${s.rotateX}deg) rotateY(${s.rotateY}deg) scale(${(0.78 + s.scale * 0.34) * openBoost})`;
+        el.style.opacity = String(0.78 + s.shade * 0.22);
+        el.style.zIndex = String(20 + Math.round(s.z + 50));
+        el.style.filter = `brightness(${0.88 + s.shade * 0.22})`;
+        el.classList.add("is-placed");
+      });
+
+      if (sealRef.current) {
+        const s = surface.sample(0.5, 0.48);
+        sealRef.current.style.transform = `translate3d(${s.x}px, ${s.y}px, ${s.z + 8}px) translate(-50%, -50%) rotateX(${s.rotateX * 0.65}deg) rotateY(${s.rotateY * 0.65}deg) scale(${0.88 + s.scale * 0.28})`;
+        sealRef.current.style.zIndex = String(60 + Math.round(s.z));
+        sealRef.current.classList.add("is-placed");
+      }
+
+      if (footRef.current) {
+        const s = surface.sample(0.5, 0.88);
+        footRef.current.style.transform = `translate3d(${s.x}px, ${s.y}px, 0) translate(-50%, -50%)`;
+        footRef.current.classList.add("is-placed");
+        footRef.current.style.opacity = "1";
+      }
+    };
+
+    place();
+    return surface.subscribe(place);
+  }, [surface, nodes, openId]);
 
   return (
-    <section className="halo-stage" aria-labelledby="halo-title">
+    <section ref={stageRef} className="halo-stage halo-stage-curved" aria-labelledby="halo-title">
       <h1 id="halo-title" className="sr-only">
         {seal.caption}，{seal.line}
       </h1>
-      <HaloCanvas />
-      <div className="orbit-guide orbit-inner" aria-hidden="true" />
-      <div className="orbit-guide orbit-outer" aria-hidden="true" />
-      {nodes.map((node, index) => {
-        const angle = orbitAngle(nodes, node);
-        const rx = node.orbit === "inner" ? "var(--inner-x)" : "var(--outer-x)";
-        const ry = node.orbit === "inner" ? "var(--inner-y)" : "var(--outer-y)";
-        return (
-          <button
-            key={node.id}
-            type="button"
-            className={`talisman${node.placeholder ? " is-placeholder" : ""}${openId === node.id ? " is-open" : ""}`}
-            style={{
-              left: `calc(50% + ${Math.cos(angle)} * ${rx})`,
-              top: `calc(50% + ${Math.sin(angle)} * ${ry})`,
-              animationDelay: `${index * 0.37}s`
-            }}
-            aria-label={`${node.label}，${node.title}`}
-            aria-expanded={openId === node.id}
-            aria-controls={openId === node.id ? "halo-panel" : undefined}
-            data-halo-node={node.id}
-            onClick={() => setOpenId(node.id)}
-          >
-            <span className="talisman-glyph" aria-hidden="true">
-              {node.glyph}
-            </span>
-            <span className="talisman-label">{node.label}</span>
-            {node.placeholder ? <span className="talisman-ph">占位</span> : null}
-          </button>
-        );
-      })}
-      <div className="seal-lockup">
-        <button type="button" className="seal" onClick={() => intro && setOpenId(intro.id)} aria-label={`${seal.caption} ${seal.latin}`}>
-          <span className="seal-char">{seal.character}</span>
-          <span className="seal-name">
-            {seal.caption} · {seal.latin}
+      {nodes.map((node, index) => (
+        <button
+          key={node.id}
+          ref={(el) => {
+            if (el) nodeRefs.current.set(node.id, el);
+            else nodeRefs.current.delete(node.id);
+          }}
+          type="button"
+          className={`talisman talisman-on-silk${node.placeholder ? " is-placeholder" : ""}${openId === node.id ? " is-open" : ""}`}
+          style={{ animationDelay: `${index * 0.37}s` }}
+          aria-label={`${node.label}，${node.title}`}
+          aria-expanded={openId === node.id}
+          aria-controls={openId === node.id ? "halo-panel" : undefined}
+          data-halo-node={node.id}
+          onClick={() => setOpenId(node.id)}
+        >
+          <span className="talisman-glyph" aria-hidden="true">
+            {node.glyph}
           </span>
+          <span className="talisman-label">{node.label}</span>
+          {node.placeholder ? <span className="talisman-ph">占位</span> : null}
         </button>
-      </div>
-      <div className="halo-foot">
+      ))}
+      <button
+        ref={sealRef}
+        type="button"
+        className="seal seal-on-silk"
+        onClick={() => intro && setOpenId(intro.id)}
+        aria-label={`${seal.caption} ${seal.latin}`}
+      >
+        <span className="seal-char">{seal.character}</span>
+        <span className="seal-name">
+          {seal.caption} · {seal.latin}
+        </span>
+      </button>
+      <div ref={footRef} className="halo-foot halo-foot-live">
         <p>{seal.line}</p>
-        <span className="halo-hint">悬停则明 · 点击展开</span>
+        <span className="halo-hint">绢随手动 · 点击展开</span>
       </div>
       {open ? <HaloPanel node={open} onClose={() => setOpenId(null)} /> : null}
     </section>
