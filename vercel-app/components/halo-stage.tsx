@@ -12,23 +12,63 @@ function orbitAngle(nodes: HaloNode[], node: HaloNode): number {
   return -Math.PI / 2 + shift + (index / peers.length) * Math.PI * 2;
 }
 
+function focusableIn(root: HTMLElement): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), textarea, input, select")].filter(
+    (el) => !el.hasAttribute("disabled") && el.getAttribute("aria-hidden") !== "true"
+  );
+}
+
 function HaloPanel({ node, onClose }: { node: HaloNode; onClose: () => void }) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
-    panelRef.current?.focus();
+    const root = panelRef.current;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    root?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== "Tab" || !root) return;
+      const items = focusableIn(root);
+      if (items.length === 0) {
+        event.preventDefault();
+        root.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      const leavingForward = !event.shiftKey && (active === last || !root.contains(active));
+      const leavingBackward = event.shiftKey && (active === first || active === root || !root.contains(active));
+      if (leavingForward) {
+        event.preventDefault();
+        first.focus();
+      } else if (leavingBackward) {
+        event.preventDefault();
+        last.focus();
+      }
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      if (!root || root.contains(event.target as Node)) return;
+      const items = focusableIn(root);
+      (items[0] ?? root).focus();
     };
     window.addEventListener("keydown", onKey);
+    document.addEventListener("focusin", onFocusIn);
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", onFocusIn);
       document.body.style.overflow = previous;
+      opener?.focus();
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="halo-panel-backdrop" onClick={onClose}>
