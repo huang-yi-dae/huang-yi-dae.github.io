@@ -159,7 +159,6 @@ body:has(.silk-realm) a:hover {
   margin: 0 auto;
   animation: vessel-arrive 420ms cubic-bezier(0.16, 0.84, 0.28, 1) both;
   contain: layout paint;
-  view-transition-name: silk-vessel;
 }
 
 .silk-aura {
@@ -1094,7 +1093,7 @@ blockquote.article-lead {
 }
 
 @keyframes edge-flow {
-  to { background-position-y: 64px; }
+  to { background-position-y: 72px; }
 }
 
 @keyframes silk-glint {
