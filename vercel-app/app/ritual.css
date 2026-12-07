@@ -212,9 +212,11 @@ button.seal:focus-visible {
   border-style: dashed;
 }
 
-button.talisman:hover:not(.is-open):not(:focus-visible) {
-  background: rgba(18, 12, 8, 0.78);
-  color: var(--gold);
+@media (hover: none) {
+  button.talisman:hover:not(.is-open):not(:focus-visible) {
+    background: rgba(18, 12, 8, 0.78);
+    color: var(--gold);
+  }
 }
 
 button.talisman:focus-visible,
