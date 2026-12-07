@@ -141,9 +141,10 @@ function HaloPanel({ node, onClose }: { node: HaloNode; onClose: () => void }) {
 }
 
 function uvFromOrbit(angle: number, orbit: "inner" | "outer", stageWidth: number) {
-  // Keep rings outside the seal, and keep the bottom clear of the caption.
-  const sealClear = Math.min(0.46, Math.max(0.22, 190 / Math.max(stageWidth, 1)));
-  const radius = orbit === "inner" ? sealClear : Math.min(0.44, sealClear + 0.11);
+  // Keep rings outside the seal; outer must always stay beyond inner.
+  const inner = Math.min(0.34, Math.max(0.2, 170 / Math.max(stageWidth, 1)));
+  const outer = Math.min(0.47, inner + 0.12);
+  const radius = orbit === "inner" ? inner : outer;
   const u = 0.5 + Math.cos(angle) * radius;
   const v = Math.min(0.66, Math.max(0.26, 0.43 + Math.sin(angle) * radius * 0.58));
   return { u, v };
