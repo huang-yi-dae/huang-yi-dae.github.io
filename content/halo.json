@@ -1,0 +1,140 @@
+{
+  "_readme": "首页光环的唯一配置。加一颗符，只在 nodes 里追加一条，不用改组件。kind 为 intro 时，正文来自 content/about.json。kind 为 project 或 writing 时，填写已有 slug，标题和摘要从 content/projects.json 或文章原文读取。kind 为 photo 或 note 时，标题、摘要、链接写在本条里。照片放到 vercel-app/public/photos/，image 写成 /photos/文件名，并把 placeholder 改为 false。orbit 用 inner 或 outer，同一圈按数组顺序均匀排开。glyph 是符上的字，label 是符下的短名。",
+  "seal": {
+    "character": "毅",
+    "caption": "黄毅",
+    "latin": "DAE",
+    "line": "一些还在变成现实的想法。"
+  },
+  "nodes": [
+    {
+      "id": "intro",
+      "kind": "intro",
+      "glyph": "我",
+      "label": "自述",
+      "orbit": "inner"
+    },
+    {
+      "id": "sandbox",
+      "kind": "writing",
+      "glyph": "沙",
+      "label": "沙箱",
+      "orbit": "inner",
+      "slug": "why-binding-a-folder-is-not-a-sandbox"
+    },
+    {
+      "id": "gradus",
+      "kind": "project",
+      "glyph": "级",
+      "label": "拾级",
+      "orbit": "inner",
+      "slug": "gradus"
+    },
+    {
+      "id": "photos",
+      "kind": "photo",
+      "glyph": "影",
+      "label": "影像",
+      "orbit": "inner",
+      "placeholder": true,
+      "title": "照片",
+      "summary": "占位：仓库里还没有可展示的个人照片。把图片放到 vercel-app/public/photos/，将 image 写成 /photos/文件名，并把 placeholder 改为 false，这颗符就会换成那张图。"
+    },
+    {
+      "id": "zhiheng",
+      "kind": "project",
+      "glyph": "研",
+      "label": "知研",
+      "orbit": "inner",
+      "slug": "zhiheng"
+    },
+    {
+      "id": "mastery",
+      "kind": "writing",
+      "glyph": "掌",
+      "label": "掌握",
+      "orbit": "outer",
+      "slug": "mastery-is-not-ability"
+    },
+    {
+      "id": "thinking",
+      "kind": "writing",
+      "glyph": "思",
+      "label": "思考",
+      "orbit": "outer",
+      "slug": "thinking-is-not-action"
+    },
+    {
+      "id": "heat",
+      "kind": "writing",
+      "glyph": "热",
+      "label": "余热",
+      "orbit": "outer",
+      "slug": "behavioral-residual-heat"
+    },
+    {
+      "id": "concept",
+      "kind": "writing",
+      "glyph": "念",
+      "label": "概念",
+      "orbit": "outer",
+      "slug": "purposeful-concept-expansion"
+    },
+    {
+      "id": "lagrange",
+      "kind": "writing",
+      "glyph": "L",
+      "label": "Duality",
+      "orbit": "outer",
+      "slug": "lagrange-duality"
+    },
+    {
+      "id": "agentsradar",
+      "kind": "project",
+      "glyph": "讯",
+      "label": "雷达",
+      "orbit": "outer",
+      "slug": "agentsradar"
+    },
+    {
+      "id": "insightforge",
+      "kind": "project",
+      "glyph": "织",
+      "label": "织知",
+      "orbit": "outer",
+      "slug": "insightforge"
+    },
+    {
+      "id": "daeskills",
+      "kind": "project",
+      "glyph": "技",
+      "label": "技能",
+      "orbit": "outer",
+      "slug": "daeskills"
+    },
+    {
+      "id": "agentsearch",
+      "kind": "project",
+      "glyph": "索",
+      "label": "检索",
+      "orbit": "outer",
+      "slug": "agentsearch"
+    },
+    {
+      "id": "cs336lab",
+      "kind": "project",
+      "glyph": "C",
+      "label": "CS336",
+      "orbit": "outer",
+      "slug": "cs336lab"
+    },
+    {
+      "id": "qwen3raglab",
+      "kind": "project",
+      "glyph": "Q",
+      "label": "Qwen",
+      "orbit": "outer",
+      "slug": "qwen3raglab"
+    }
+  ]
+}

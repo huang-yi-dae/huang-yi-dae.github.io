@@ -1,4 +1,5 @@
 import "./styles.css";
+import "./ritual.css";
 import SiteHeader from "@/components/site-header";
 
 export const metadata = { title: "huang-yi-dae", description: "Dae 的独立开发与 AI 产品作品集" };
