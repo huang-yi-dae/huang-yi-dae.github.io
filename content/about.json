@@ -1,27 +1,31 @@
 {
+  "afdianLabel": "爱发电「抱抱大鹅」",
+  "afdianUrl": "https://afdian.com/a/baobaodae",
+  "closing": "2027 年春/夏我在找 Agent infra 方向的实习，上海、杭州、苏州。我也把实际使用的工具流程和项目整理方法制作成数字工具包，在爱发电「抱抱大鹅」持续更新。",
+  "contactEmail": "dae201459@gmail.com",
   "eyebrow": "About",
+  "githubUrl": "https://github.com/huang-yi-dae",
   "heading": "我如何做事",
-  "intro": "我是 Dae（黄毅），独立开发者与 AI 产品创造者。我关注的始终是学习、思考与行动之间容易断掉的那一步：人有了兴趣、问题或观点之后，怎样才能真正往前走。",
-  "principles": [
-    "先把问题做成能走通的 Demo；让 AI 提供结构、生成与检索，但不掩饰它的来源与失败；把关键选择留给使用工具的人。",
-    "我参与过 Datawhale、Watcha 等学习社区的助教与学习活动，也持续在开源与 AI 系统中学习。"
-  ],
-  "nowHeading": "正在做的事",
+  "intro": "我是 Dae（黄毅），中国矿业大学大三，独立开发者，方向在往 Agent infra 靠。我关注的始终是学习、思考与行动之间容易断掉的那一步：人有了兴趣、问题或观点之后，怎样才能真正往前走。",
   "now": [
     {
-      "title": "agents-radar",
-      "detail": "每天自动汇总 AI 开源生态动态，产出中英双语报告，并对外提供 RSS 与 MCP 接口。"
+      "detail": "把「我想学点什么」变成有真实资源支撑、能排进日程的学习路径，观猹上能看到真实评价。",
+      "title": "拾级 · Gradus"
     },
     {
-      "title": "agent-search",
-      "detail": "面向 AI Agent 的零配置检索路由，本地 CLI + 按次计费的 HTTP API。"
+      "detail": "在学 SGLang 推理服务、OSTEP 和 Stanford CS336；Agent Sandboxes 系列第一篇「为什么绑定一个文件夹不算沙箱」已发布。",
+      "title": "SGLang 与 Agent 沙箱"
     },
     {
-      "title": "QQ 陪伴插件",
-      "detail": "一套陪伴体工程化实践：人格文件、记忆分层、消息节奏与伦理红线。"
+      "detail": "2027 年 1 月参赛，准备做一个断网也能跑的离线 Agent runtime：自建 SGLang 服务加沙箱化工具执行。",
+      "title": "Build on SGLang 黑客松"
     }
   ],
-  "stackHeading": "常用技术栈",
+  "nowHeading": "正在做的事",
+  "principles": [
+    "先把问题做成能走通的 Demo；让 AI 提供结构、生成与检索，但不掩饰它的来源与失败；把关键选择留给使用工具的人。",
+    "我是 Datawhale 助教，设计过 C++ LLM Engine 课程的 Task02，也在开源社区提 PR：给火山引擎 OpenViking 的一个修复已经合并。"
+  ],
   "stack": [
     "TypeScript",
     "React",
@@ -35,9 +39,5 @@
     "Tailwind CSS",
     "GitHub Actions"
   ],
-  "closing": "我也把实际使用的工具流程和项目整理方法制作成数字工具包，在爱发电「抱抱大鹅」持续更新。目前准备中的产品包括 PDF 电子书转 EPUB Agent 技能包与 AI 和数据项目经历整理包，具体可购买状态以爱发电商品页面为准。",
-  "afdianUrl": "https://afdian.com/a/baobaodae",
-  "afdianLabel": "爱发电「抱抱大鹅」",
-  "contactEmail": "dae201459@gmail.com",
-  "githubUrl": "https://github.com/huang-yi-dae"
+  "stackHeading": "常用技术栈"
 }
