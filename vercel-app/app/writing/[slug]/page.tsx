@@ -1,7 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FavoriteButton from "@/components/favorite-button";
+import type { Metadata } from "next";
 import { getArticle, getRelatedArticles } from "@/lib/articles";
+import posts from "../../../../content/posts.json";
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const post = posts.find((p) => p.slug === slug);
+  if (!post) return {};
+  return { title: post.title, alternates: { canonical: `/writing/${slug}` }, openGraph: { type: "article", publishedTime: post.date, title: post.title } };
+}
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -24,7 +32,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {article.category}
           {article.date ? ` · ${article.date}` : ""}
         </p>
-        <h1>{article.title}</h1>
+        <h1 lang={posts.find((p) => p.slug === slug && "lang" in p)?.lang}>{article.title}</h1>
         <div
           className="article-content"
           dangerouslySetInnerHTML={{ __html: article.contentHtml }}
