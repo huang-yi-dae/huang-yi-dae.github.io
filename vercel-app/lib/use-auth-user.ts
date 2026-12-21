@@ -13,6 +13,7 @@ export function useAuthUser() {
   useEffect(() => {
     let active = true;
     let requestId = 0;
+    let appliedId = 0;
 
     const load = async () => {
       const id = ++requestId;
@@ -20,8 +21,9 @@ export function useAuthUser() {
         const response = await fetch("/api/auth/me");
         if (!response.ok) return;
         const data = await response.json();
-        if (!active || id !== requestId) return;
+        if (!active || id <= appliedId) return;
         if (!data || typeof data !== "object" || !("user" in data)) return;
+        appliedId = id;
         setUser(data.user ?? null);
       } catch {
         // Keep the last known session UI when a refresh fails.
