@@ -1,11 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { pageMetadata } from "@/lib/site";
 import { currentUserId } from "@/lib/auth/session";
 import { accountRepository } from "@/lib/database/account-repository";
 import { authRepository } from "@/lib/database/auth-repository";
 import LogoutButton from "@/components/logout-button";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { ...pageMetadata({ title: "个人中心", path: "/account" }), robots: { index: false, follow: false } };
 
 export default async function AccountPage() {
   const userId = await currentUserId();

@@ -2,13 +2,31 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import FavoriteButton from "@/components/favorite-button";
 import type { Metadata } from "next";
-import { getArticle, getRelatedArticles } from "@/lib/articles";
-import posts from "../../../../content/posts.json";
+import { getArticle, getListedPosts, getRelatedArticles } from "@/lib/articles";
+import { RSS_ALTERNATE, SITE_DESC, SITE_NAME } from "@/lib/site";
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const post = posts.find((p) => p.slug === slug);
-  if (!post) return {};
-  return { title: post.title, alternates: { canonical: `/writing/${slug}` }, openGraph: { type: "article", publishedTime: post.date, title: post.title } };
+  const post = getListedPosts().find((item) => item.slug === slug);
+  const article = getArticle(slug);
+  if (!post && !article) return {};
+  const title = post?.title || article?.title || slug;
+  const description = article?.title ? `${title} · ${SITE_DESC}` : SITE_DESC;
+  const path = `/writing/${slug}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: path, types: RSS_ALTERNATE },
+    openGraph: {
+      type: "article",
+      locale: "zh_CN",
+      url: path,
+      siteName: SITE_NAME,
+      title,
+      description,
+      publishedTime: post?.date,
+    },
+  };
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -18,6 +36,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   if (!article) notFound();
 
   const relatedArticles = getRelatedArticles(slug, 3);
+  const listed = getListedPosts().find((item) => item.slug === slug);
 
   return (
     <main className="article-wrap">
@@ -32,7 +51,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           {article.category}
           {article.date ? ` · ${article.date}` : ""}
         </p>
-        <h1 lang={posts.find((p) => p.slug === slug && "lang" in p)?.lang}>{article.title}</h1>
+        <h1 lang={listed?.lang}>{article.title}</h1>
         <div
           className="article-content"
           dangerouslySetInnerHTML={{ __html: article.contentHtml }}
@@ -61,4 +80,3 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     </main>
   );
 }
-

@@ -11,7 +11,92 @@ export interface Article {
   description?: string;
 }
 
-const articleMeta: Record<string, { title: string; category: string; date: string; lang?: string }> = Object.fromEntries(posts.map((p) => [p.slug, { title: p.title, category: p.tag, date: p.date.slice(0,7).replace("-","."), lang: "lang" in p ? p.lang : undefined }]));
+export type ListedPost = {
+  slug: string;
+  title: string;
+  tag: string;
+  date: string;
+  lang?: string;
+  featured?: boolean;
+  series?: string;
+};
+
+function writingDirs(): string[] {
+  return [
+    path.join(process.cwd(), "content", "writing"),
+    path.join(process.cwd(), "..", "content", "writing"),
+  ];
+}
+
+function parseFrontmatter(raw: string): Record<string, string> {
+  const match = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
+  if (!match) return {};
+  return Object.fromEntries(match[1].split(/\r?\n/).flatMap((line) => {
+    const item = /^([\w-]+):\s*["']?(.+?)["']?\s*$/.exec(line);
+    return item ? [[item[1], item[2]]] : [];
+  }));
+}
+
+function normalizeDate(value: string | undefined): string {
+  if (!value) return "";
+  return value.replaceAll(".", "-");
+}
+
+function listMarkdownFiles(): { slug: string; raw: string }[] {
+  for (const dir of writingDirs()) {
+    if (!fs.existsSync(/* turbopackIgnore: true */ dir)) continue;
+    return fs.readdirSync(/* turbopackIgnore: true */ dir)
+      .filter((file) => file.endsWith(".md") && !file.startsWith("_"))
+      .sort()
+      .map((file) => ({ slug: file.replace(/\.md$/, ""), raw: fs.readFileSync(/* turbopackIgnore: true */ path.join(/* turbopackIgnore: true */ dir, file), "utf8") }));
+  }
+  return [];
+}
+
+function catalogPost(slug: string) {
+  return posts.find((post) => post.slug === slug);
+}
+
+export function getListedPosts(): ListedPost[] {
+  const listed = new Map<string, ListedPost>();
+  for (const file of listMarkdownFiles()) {
+    const fm = parseFrontmatter(file.raw);
+    listed.set(file.slug, {
+      slug: file.slug,
+      title: fm.title || file.slug.replaceAll("-", " "),
+      tag: fm.category || "Writing",
+      date: normalizeDate(fm.date),
+      lang: fm.lang || fm.language,
+    });
+  }
+  for (const post of posts) {
+    const current = listed.get(post.slug);
+    listed.set(post.slug, {
+      slug: post.slug,
+      title: post.title,
+      tag: post.tag,
+      date: post.date,
+      lang: "lang" in post ? post.lang : current?.lang,
+      featured: "featured" in post ? Boolean(post.featured) : current?.featured,
+      series: "series" in post ? String(post.series) : current?.series,
+    });
+  }
+  return [...listed.values()].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+}
+
+function metaFor(slug: string, raw = ""): { title: string; category: string; date: string; lang?: string } {
+  const listed = getListedPosts().find((post) => post.slug === slug);
+  if (listed) {
+    return { title: listed.title, category: listed.tag, date: listed.date ? listed.date.slice(0, 7).replace("-", ".") : "", lang: listed.lang };
+  }
+  const fm = parseFrontmatter(raw);
+  return {
+    title: fm.title || slug.replaceAll("-", " "),
+    category: fm.category || "思考与笔记",
+    date: fm.date ? normalizeDate(fm.date).slice(0, 7).replace("-", ".") : "",
+    lang: fm.lang || fm.language,
+  };
+}
 
 function escapeHtml(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -155,12 +240,9 @@ function findArticlePath(slug: string): string | null {
   const candidates = [
     path.join(process.cwd(), "content", "writing", `${slug}.md`),
     path.join(process.cwd(), "..", "content", "writing", `${slug}.md`),
-    path.join("/content", "writing", `${slug}.md`),
-    path.resolve(process.cwd(), "content", "writing", `${slug}.md`),
-    path.resolve(process.cwd(), "../content/writing", `${slug}.md`),
   ];
   for (const c of candidates) {
-    if (fs.existsSync(c)) {
+    if (fs.existsSync(/* turbopackIgnore: true */ c)) {
       return c;
     }
   }
@@ -169,37 +251,43 @@ function findArticlePath(slug: string): string | null {
 
 export function getArticle(slug: string): Article | null {
   const filePath = findArticlePath(slug);
-  const meta = articleMeta[slug];
+  const catalog = catalogPost(slug);
 
-  if (!filePath && !meta) {
+  if (!filePath && !catalog) {
     return null;
   }
 
   let rawContent = "";
   if (filePath) {
     try {
-      rawContent = fs.readFileSync(filePath, "utf8");
+      rawContent = fs.readFileSync(/* turbopackIgnore: true */ filePath, "utf8");
     } catch {
       rawContent = "";
     }
   }
 
-  const title = meta?.title || slug.replaceAll("-", " ");
-  const category = meta?.category || "思考与笔记";
-  const date = meta?.date || "";
-  const contentHtml = rawContent ? markdownToHtml(rawContent) : `<p>${meta?.title || ""}</p>`;
+  const meta = metaFor(slug, rawContent);
+  const contentHtml = rawContent ? markdownToHtml(rawContent) : `<p>${meta.title || ""}</p>`;
 
   return {
     slug,
-    title,
-    category,
-    date,
+    title: meta.title,
+    category: meta.category,
+    date: meta.date,
     contentHtml
   };
 }
 
-export function getAllArticles(): { slug: string; title: string; category: string; date: string }[] {
-  return posts.map((p) => ({ slug: p.slug, category: p.tag, title: p.title, date: p.date.slice(0,7).replace("-",".") }));
+export function getAllArticles(): { slug: string; title: string; category: string; date: string; lang?: string; featured?: boolean; series?: string }[] {
+  return getListedPosts().map((post) => ({
+    slug: post.slug,
+    category: post.tag,
+    title: post.title,
+    date: post.date ? post.date.slice(0, 7).replace("-", ".") : "",
+    lang: post.lang,
+    featured: post.featured,
+    series: post.series,
+  }));
 }
 
 export function getRelatedArticles(currentSlug: string, limit = 3): { slug: string; title: string; category: string; date: string }[] {
