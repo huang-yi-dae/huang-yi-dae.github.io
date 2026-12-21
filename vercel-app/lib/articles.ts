@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import posts from "../../content/posts.json";
 
 export interface Article {
   slug: string;
@@ -10,14 +11,7 @@ export interface Article {
   description?: string;
 }
 
-const articleMeta: Record<string, { title: string; category: string; date: string; lang?: string }> = {
-  "behavioral-residual-heat": { title: "行为的残余热量", category: "学习与行动", date: "2026.05" },
-  "purposeful-concept-expansion": { title: "没有明确目的的概念扩张", category: "学习与行动", date: "2026.05" },
-  "mastery-is-not-ability": { title: "掌握感不是能力", category: "学习与行动", date: "2026.06" },
-  "thinking-is-not-action": { title: "思考代替行动", category: "学习与行动", date: "2026.05" },
-  "lagrange-duality": { title: "Where the Name ‘Lagrange Duality’ Comes From", category: "技术笔记", date: "2026.03", lang: "en" },
-  "why-binding-a-folder-is-not-a-sandbox": { title: "为什么绑定一个文件夹不算沙箱", category: "技术笔记", date: "2026.12" }
-};
+const articleMeta: Record<string, { title: string; category: string; date: string; lang?: string }> = Object.fromEntries(posts.map((p) => [p.slug, { title: p.title, category: p.tag, date: p.date.slice(0,7).replace("-","."), lang: "lang" in p ? p.lang : undefined }]));
 
 function escapeHtml(value: string): string {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -205,14 +199,7 @@ export function getArticle(slug: string): Article | null {
 }
 
 export function getAllArticles(): { slug: string; title: string; category: string; date: string }[] {
-  return [
-    { slug: "behavioral-residual-heat", category: "学习与行动", title: "行为的残余热量", date: "2026.05" },
-    { slug: "purposeful-concept-expansion", category: "学习与行动", title: "没有明确目的的概念扩张", date: "2026.05" },
-    { slug: "mastery-is-not-ability", category: "学习与行动", title: "掌握感不是能力", date: "2026.06" },
-    { slug: "thinking-is-not-action", category: "学习与行动", title: "思考代替行动", date: "2026.05" },
-    { slug: "lagrange-duality", category: "技术笔记", title: "Where the Name ‘Lagrange Duality’ Comes From", date: "2026.03" },
-    { slug: "why-binding-a-folder-is-not-a-sandbox", category: "技术笔记", title: "为什么绑定一个文件夹不算沙箱", date: "2026.12" }
-  ];
+  return posts.map((p) => ({ slug: p.slug, category: p.tag, title: p.title, date: p.date.slice(0,7).replace("-",".") }));
 }
 
 export function getRelatedArticles(currentSlug: string, limit = 3): { slug: string; title: string; category: string; date: string }[] {

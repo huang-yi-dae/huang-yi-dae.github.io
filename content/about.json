@@ -13,8 +13,10 @@
       "title": "拾级 · Gradus"
     },
     {
-      "detail": "在学 SGLang 推理服务、OSTEP 和 Stanford CS336；Agent Sandboxes 系列第一篇「为什么绑定一个文件夹不算沙箱」已发布。",
-      "title": "SGLang 与 Agent 沙箱"
+      "detail": "关注请求调度与前缀缓存如何影响 Agent 多轮调用。下一步：固定模型和并发，对比重复前缀下的首 token 延迟。",
+      "linkLabel": "学习资料：SGLang 官方文档 ↗",
+      "linkUrl": "https://docs.sglang.ai/",
+      "title": "SGLang 推理服务 · 学习中"
     },
     {
       "detail": "2027 年 1 月参赛，准备做一个断网也能跑的离线 Agent runtime：自建 SGLang 服务加沙箱化工具执行。",
@@ -24,7 +26,7 @@
   "nowHeading": "正在做的事",
   "principles": [
     "先把问题做成能走通的 Demo；让 AI 提供结构、生成与检索，但不掩饰它的来源与失败；把关键选择留给使用工具的人。",
-    "我是 Datawhale 助教，设计过 C++ LLM Engine 课程的 Task02，也在开源社区提 PR：给火山引擎 OpenViking 的一个修复已经合并。"
+    "我是 Datawhale 助教，设计过 C++ LLM Engine 课程的 Task02。"
   ],
   "stack": [
     "TypeScript",
