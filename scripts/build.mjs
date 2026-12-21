@@ -10,7 +10,17 @@ const posts = JSON.parse(await readFile(path.join(root, "content", "posts.json")
 const SITE = "https://baobaodae.dpdns.org";
 const fmtDate = (iso) => String(iso).slice(0,7).replace("-",".");
 
-const articleMeta = Object.fromEntries(posts.map((p)=>[p.slug,{title:p.title,category:p.tag,date:fmtDate(p.date),lang:p.lang,featured:p.featured,series:p.series}]));
+const articleMeta = Object.fromEntries(posts.map((p)=>[p.slug,{title:p.title,category:p.tag,date:fmtDate(p.date),rawDate:p.date,lang:p.lang,featured:p.featured,series:p.series}]));
+
+function listedDate(value) {
+  return String(value || "").replaceAll(".", "-");
+}
+
+function rssDate(value) {
+  const normalized = /^\d{4}-\d{2}$/.test(value) ? `${value}-01` : value;
+  const date = new Date(normalized);
+  return Number.isNaN(date.getTime()) ? new Date().toUTCString() : date.toUTCString();
+}
 
 function escapeHtml(value) {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -133,7 +143,17 @@ async function build() {
   for (const file of files) {
     const slug = file.replace(/\.md$/, "");
     const source = await readFile(path.join(contentDir, file), "utf8");
-    const fm = frontmatter(source); const meta = { title: slug.replaceAll("-", " "), category: "Writing", date: "", ...articleMeta[slug] }; if (fm.date && !articleMeta[slug]) meta.date = fmtDate(fm.date);
+    const fm = frontmatter(source);
+    const catalog = articleMeta[slug];
+    const meta = {
+      title: catalog?.title || fm.title || slug.replaceAll("-", " "),
+      category: catalog?.category || fm.category || "Writing",
+      date: catalog?.date || (fm.date ? fmtDate(listedDate(fm.date)) : ""),
+      rawDate: catalog?.rawDate || listedDate(fm.date),
+      lang: catalog?.lang || fm.lang || fm.language,
+      featured: catalog?.featured,
+      series: catalog?.series,
+    };
     const html = markdownToHtml(source);
     articles.push({ slug, ...meta, html });
   }
@@ -173,9 +193,9 @@ async function build() {
   await cp(path.join(root, "styles.css"), path.join(outputDir, "styles.css"));
   await writeFile(path.join(outputDir, "404.html"), shell({ title: "页面不存在 · 黄毅 Dae", description: "页面不存在", body: `<main id="main" class="article-wrap"><h1>这一页还不存在</h1><p><a href="/">回到首页</a> · <a href="${SITE}">前往主站</a></p></main>`, path: "/" }));
   await writeFile(path.join(outputDir, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
-  await writeFile(path.join(outputDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}</loc></url>${posts.map((p)=>`<url><loc>${SITE}/writing/${p.slug}</loc><lastmod>${p.date}</lastmod></url>`).join("")}</urlset>`);
+  await writeFile(path.join(outputDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}</loc></url>${articles.map((article)=>`<url><loc>${SITE}/writing/${article.slug}</loc>${article.rawDate ? `<lastmod>${article.rawDate}</lastmod>` : ""}</url>`).join("")}</urlset>`);
   const esc = (v) => String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-  await writeFile(path.join(outputDir, "rss.xml"), `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>黄毅 · Dae</title><link>${SITE}</link><description>学习与行动、Agent infra 技术笔记</description>${posts.map((p)=>`<item><title>${esc(p.title)}</title><link>${SITE}/writing/${p.slug}</link><guid>${SITE}/writing/${p.slug}</guid><pubDate>${new Date(p.date).toUTCString()}</pubDate></item>`).join("")}</channel></rss>`);
+  await writeFile(path.join(outputDir, "rss.xml"), `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>黄毅 · Dae</title><link>${SITE}</link><description>学习与行动、Agent infra 技术笔记</description>${articles.map((article)=>`<item><title>${esc(article.title)}</title><link>${SITE}/writing/${article.slug}</link><guid>${SITE}/writing/${article.slug}</guid><pubDate>${rssDate(article.rawDate)}</pubDate></item>`).join("")}</channel></rss>`);
 }
 
 build().catch((error) => { console.error(error); process.exitCode = 1; });

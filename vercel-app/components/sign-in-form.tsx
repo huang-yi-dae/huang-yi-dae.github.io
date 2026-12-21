@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { notifyAuthChanged } from "@/lib/auth-events";
 
 export default function SignInForm() {
   const router = useRouter();
@@ -15,6 +16,7 @@ export default function SignInForm() {
     const form = new FormData(event.currentTarget);
     const response = await fetch("/api/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: form.get("email"), password: form.get("password") }) });
     if (!response.ok) { setError("邮箱或密码不正确，请重试。"); return; }
+    notifyAuthChanged();
     router.push(searchParams.get("next") || "/account");
     router.refresh();
   }

@@ -1,15 +1,20 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import projects from "../../content/projects.json";
 import about from "../../content/about.json";
-import posts from "../../content/posts.json";
-import { fmtDate } from "@/lib/site";
+import { getListedPosts } from "@/lib/articles";
+import { fmtDate, pageMetadata } from "@/lib/site";
 
+export const metadata: Metadata = {
+  ...pageMetadata({ title: "黄毅（Dae）· Agent infra 开发者", path: "/" }),
+  title: { absolute: "黄毅（Dae）· Agent infra 开发者" },
+};
 export const revalidate = 3600;
 const UPDATED = new Date().toISOString().slice(0, 10);
 const featuredSlugs = ["gradus", "agentsradar", "agentsearch", "zhiheng"];
 const featured = featuredSlugs.map((s) => projects.find((p) => p.slug === s)!).filter(Boolean);
 const lab = projects.filter((p) => !featuredSlugs.includes(p.slug));
-const sortedPosts = [...posts].sort((a, b) => b.date.localeCompare(a.date));
+const sortedPosts = [...getListedPosts()].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.date.localeCompare(a.date));
 
 function liveLabel(p: (typeof projects)[number]) {
   if (p.live) return <a href={p.live}>打开作品 ↗</a>;
@@ -96,10 +101,10 @@ export default function HomePage() {
         <p className="section-copy">关于学习如何发生、行动如何延续，以及我在技术学习中留下的解释。</p>
         <div className="article-grid">
           {sortedPosts.map((p) => (
-            <Link className={`article-card${"featured" in p && p.featured ? " is-featured" : ""}`} href={`/writing/${p.slug}`} key={p.slug} prefetch={false}>
-              <span>{"series" in p && p.series ? p.series : p.tag}</span>
-              <h3 lang={"lang" in p ? p.lang : undefined}>{p.title}</h3>
-              <small><time dateTime={p.date}>{fmtDate(p.date)}</time></small>
+            <Link className={`article-card${p.featured ? " is-featured" : ""}`} href={`/writing/${p.slug}`} key={p.slug} prefetch={false}>
+              <span>{p.series || p.tag}</span>
+              <h3 lang={p.lang}>{p.title}</h3>
+              <small><time dateTime={p.date}>{p.date ? fmtDate(p.date) : ""}</time></small>
             </Link>
           ))}
         </div>
