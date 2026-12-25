@@ -557,7 +557,18 @@ a{-webkit-tap-highlight-color:rgba(212,92,44,.15)}
 .article-content .article-toc .toc-level-3 { margin-left: 1.25em; }
 .article-content [id^="section-"] { scroll-margin-top: 5rem; }
 
-/* Color stays in the article labels; the paper background remains warm ivory. */
+/* Article types use distinct, muted paper colors without changing the page theme. */
+.article-card:where(:has(> span[data-category="技术笔记"])) {
+  background:#faedcf;
+  border-color:#d8c396;
+  box-shadow:4px 4px 0 0 #f2e1ba, 4px 4px 0 1px #d8c396, 8px 8px 0 0 #e8d6af, 8px 8px 0 1px #d8c396, 10px 14px 22px #202b200f;
+}
+.article-card:where(:has(> span[data-category="学习与行动"])) {
+  background:#f1e5f4;
+  border-color:#d3bedd;
+  box-shadow:4px 4px 0 0 #e9d9ee, 4px 4px 0 1px #d3bedd, 8px 8px 0 0 #dfcbe6, 8px 8px 0 1px #d3bedd, 10px 14px 22px #202b200f;
+}
+/* Category labels keep readable contrast on tinted cards. */
 .article-card span[data-category="技术笔记"] { background:#f4deaf; color:#6f411b; }
 .article-card span[data-category="学习与行动"] { background:#e9dcf0; color:#5b3d75; }
 
