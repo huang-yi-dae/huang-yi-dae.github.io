@@ -176,3 +176,13 @@ a{-webkit-tap-highlight-color:rgba(212,92,44,.15)}
  .btn{border-color:var(--ink);color:var(--ink)}
  .btn-primary{background:var(--ink);color:var(--paper)}
 }
+
+/* Article figures and navigable contents */
+.article-content .article-figure { margin: 28px 0; }
+.article-content .article-figure img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 4px; }
+.article-content .article-figure figcaption { font-size: .9rem; line-height: 1.65; margin-top: 10px; opacity: .82; }
+.article-content .article-toc { display: block; margin: 28px 0; padding: 15px 20px; border: 1px solid #cdd3c6; border-radius: 6px; }
+.article-content .article-toc ul { list-style: none; padding: 0; margin: 8px 0 0; }
+.article-content .article-toc a { text-decoration: underline; text-underline-offset: 3px; }
+.article-content .article-toc .toc-level-3 { margin-left: 1.25em; }
+.article-content [id^="section-"] { scroll-margin-top: 5rem; }

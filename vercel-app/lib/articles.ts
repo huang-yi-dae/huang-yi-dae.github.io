@@ -22,7 +22,8 @@ function inline(text: string): string {
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')
+    .replace(/\[([^\]]+)\]\(\/writing\/([a-z0-9-]+)\)/g, '<a href="/writing/$2">$1</a>');
 }
 
 export function markdownToHtml(raw: string): string {
@@ -37,6 +38,7 @@ export function markdownToHtml(raw: string): string {
   let listOpen: false | "ul" | "ol" = false;
   let codeOpen = false;
   let mathOpen = false;
+  const tocEntries: { id: string; label: string; level: number }[] = [];
   let hasSkippedFirstH1 = false;
 
   const flushParagraph = () => {
@@ -88,6 +90,22 @@ export function markdownToHtml(raw: string): string {
       continue;
     }
 
+    // Article figures use a local, restricted asset path; captions are escaped.
+    const figure = /^!\[([^\]]+)\]\((\/article-assets\/[a-zA-Z0-9_/-]+\.png)\)$/.exec(line.trim());
+    if (figure) {
+      flushParagraph(); closeList();
+      const caption = escapeHtml(figure[1]);
+      const alt = caption.replaceAll('"', "&quot;");
+      const src = figure[2];
+      html += `<figure class="article-figure"><a href="${src}" target="_blank" rel="noopener noreferrer"><img src="${src}" alt="${alt}" loading="lazy" decoding="async"></a><figcaption>${caption}</figcaption></figure>`;
+      continue;
+    }
+    if (line.trim() === "[TOC]") {
+      flushParagraph(); closeList();
+      html += "<!--article-toc-->";
+      continue;
+    }
+
     // Headings
     const heading = /^(#{1,6})\s+(.+)$/.exec(line);
     if (heading) {
@@ -99,7 +117,9 @@ export function markdownToHtml(raw: string): string {
         hasSkippedFirstH1 = true;
         continue;
       }
-      html += `<h${level}>${inline(heading[2])}</h${level}>`;
+      const id = level >= 2 ? `section-${tocEntries.length + 1}` : "";
+      if (id) tocEntries.push({ id, label: inline(heading[2]), level });
+      html += id ? `<h${level} id="${id}">${inline(heading[2])}</h${level}>` : `<h${level}>${inline(heading[2])}</h${level}>`;
       continue;
     }
 
@@ -148,7 +168,8 @@ export function markdownToHtml(raw: string): string {
 
   flushParagraph();
   closeList();
-  return html;
+  const toc = `<nav class="article-toc" aria-label="文章目录"><strong>目录</strong><ul>${tocEntries.map(({ id, label, level }) => `<li class="toc-level-${level}"><a href="#${id}">${label}</a></li>`).join("")}</ul></nav>`;
+  return html.replace("<!--article-toc-->", toc);
 }
 
 function findArticlePath(slug: string): string | null {

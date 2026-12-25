@@ -21,7 +21,8 @@ function inline(text) {
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\*([^*]+)\*/g, "<em>$1</em>")
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>');
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')
+    .replace(/\[([^\]]+)\]\(\/writing\/([a-z0-9-]+)\)/g, '<a href="$2.html">$1</a>');
 }
 
 function markdownToHtml(raw) {
@@ -32,6 +33,7 @@ function markdownToHtml(raw) {
   let listOpen = false;
   let codeOpen = false;
   let mathOpen = false;
+  const tocEntries = [];
 
   const flushParagraph = () => {
     if (paragraph.length) {
@@ -58,11 +60,29 @@ function markdownToHtml(raw) {
       continue;
     }
     if (mathOpen) { html += `${escapeHtml(line)}\n`; continue; }
+    // Article figures use a local, restricted asset path; captions are escaped.
+    const figure = /^!\[([^\]]+)\]\((\/article-assets\/[a-zA-Z0-9_/-]+\.png)\)$/.exec(line.trim());
+    if (figure) {
+      flushParagraph(); closeList();
+      const caption = escapeHtml(figure[1]);
+      const alt = caption.replaceAll('"', "&quot;");
+      const src = ".." + figure[2];
+      html += `<figure class="article-figure"><a href="${src}" target="_blank" rel="noopener noreferrer"><img src="${src}" alt="${alt}" loading="lazy" decoding="async"></a><figcaption>${caption}</figcaption></figure>`;
+      continue;
+    }
+    if (line.trim() === "[TOC]") {
+      flushParagraph(); closeList();
+      html += "<!--article-toc-->";
+      continue;
+    }
+
     const heading = /^(#{1,3})\s+(.+)$/.exec(line);
     if (heading) {
       flushParagraph(); closeList();
       const level = heading[1].length;
-      html += `<h${level}>${inline(heading[2])}</h${level}>`;
+      const id = level >= 2 ? `section-${tocEntries.length + 1}` : "";
+      if (id) tocEntries.push({ id, label: inline(heading[2]), level });
+      html += id ? `<h${level} id="${id}">${inline(heading[2])}</h${level}>` : `<h${level}>${inline(heading[2])}</h${level}>`;
       continue;
     }
     if (/^[-*]\s+/.test(line)) {
@@ -80,7 +100,8 @@ function markdownToHtml(raw) {
     paragraph.push(line.trim());
   }
   flushParagraph(); closeList();
-  return html;
+  const toc = `<nav class="article-toc" aria-label="文章目录"><strong>目录</strong><ul>${tocEntries.map(({ id, label, level }) => `<li class="toc-level-${level}"><a href="#${id}">${label}</a></li>`).join("")}</ul></nav>`;
+  return html.replace("<!--article-toc-->", toc);
 }
 
 function frontmatter(raw) {
@@ -171,6 +192,7 @@ async function build() {
   </main>`;
   await writeFile(path.join(outputDir, "index.html"), shell({ title: "黄毅（Dae）· Agent infra 开发者", description: "中国矿业大学大三，方向 Agent infra。作品：Gradus、agents-radar、agent-search。正在学习 SGLang，寻找 2027 春/夏实习。", body: home, path: "/" }));
   await cp(path.join(root, "styles.css"), path.join(outputDir, "styles.css"));
+  await cp(path.join(root, "vercel-app", "public", "article-assets"), path.join(outputDir, "article-assets"), { recursive: true });
   await writeFile(path.join(outputDir, "404.html"), shell({ title: "页面不存在 · 黄毅 Dae", description: "页面不存在", body: `<main id="main" class="article-wrap"><h1>这一页还不存在</h1><p><a href="/">回到首页</a> · <a href="${SITE}">前往主站</a></p></main>`, path: "/" }));
   await writeFile(path.join(outputDir, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
   await writeFile(path.join(outputDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}</loc></url>${posts.map((p)=>`<url><loc>${SITE}/writing/${p.slug}</loc><lastmod>${p.date}</lastmod></url>`).join("")}</urlset>`);
