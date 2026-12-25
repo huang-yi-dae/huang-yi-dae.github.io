@@ -623,3 +623,6 @@ a{-webkit-tap-highlight-color:rgba(212,92,44,.15)}
   .article-content .article-toc { right:16px; bottom:max(16px,env(safe-area-inset-bottom)); }
 }
 .article-content #article-start,.article-content [id^="section-"] { scroll-margin-top:5rem; }
+
+/* The reading pane must not establish a transformed containing block for its fixed directory. */
+.article-wrap { animation:none !important; transform:none !important; will-change:auto; }
