@@ -28,7 +28,7 @@ export default function HomePage() {
           <p className="status"><span className="dot" aria-hidden /> 2027 春/夏实习求职中 · 上海 / 杭州 / 苏州 · 更新于 {UPDATED}</p>
           <div className="cta">
             <a className="btn btn-primary" href="https://gradus.dpdns.org/" target="_blank" rel="noopener noreferrer">体验 Gradus ↗</a>
-            <a className="btn" href="mailto:dae201459@gmail.com">发邮件</a>
+            <a className="btn" href={`mailto:${about.contactEmail}`}>发邮件</a>
           </div>
         </div>
         <div className="desk" aria-label="探索者工作台">
@@ -70,34 +70,13 @@ export default function HomePage() {
         </details>
       </section>
 
-      <section id="opensource" className="section opensource">
-        <p className="eyebrow">Open source</p><h2>开源与社区</h2>
-        <p className="opensource-item"><a href="https://github.com/volcengine/OpenViking/pull/3019" target="_blank" rel="noreferrer">OpenViking #3019 · 已合并 ↗</a></p>
-        <p>修复向量数据库模块在 Windows 11 上遇到的 platform.machine() 空值和循环导入问题。</p>
-        <p>Datawhale 助教：设计 C++ LLM Engine 课程 Task02。</p>
-      </section>
-
-      <section id="map" className="section">
-        <p className="eyebrow">Capability map</p><h2>Agent infra 能力地图</h2>
-        <div className="table-wrap"><table className="map-table">
-          <thead><tr><th>层</th><th>我做过什么</th><th>证据</th></tr></thead>
-          <tbody>
-            <tr><td>工具接入（MCP）</td><td>Gradus 支持 MCP 接入；agents-radar 对外提供 MCP 工具</td><td><a href="https://github.com/huang-yi-dae/Gradus">Gradus 仓库</a> · <a href="https://github.com/huang-yi-dae/agents-radar">agents-radar 仓库</a></td></tr>
-            <tr><td>检索路由</td><td>agent-search：统一检索入口 + HTTP 402 按次计费；qwen3-rag-lab：两层 RAG</td><td><a href="https://github.com/huang-yi-dae/agent-search">agent-search</a> · <a href="https://github.com/huang-yi-dae/qwen3-rag-lab">qwen3-rag-lab</a></td></tr>
-            <tr><td>运行时与沙箱</td><td>文章《为什么绑定一个文件夹不算沙箱》；SGLang 离线 Agent runtime（进行中，2027-01 黑客松）</td><td><Link href="/writing/why-binding-a-folder-is-not-a-sandbox">文章</Link></td></tr>
-            <tr><td>可信与可观测</td><td>ZhiHeng：live/cache/fixture/本地降级分级；CS336 Lab：REAL/SIMULATION 分级</td><td><a href="https://github.com/huang-yi-dae/zhiyan">ZhiHeng</a> · <a href="https://github.com/huang-yi-dae/cs336-lab">CS336 Lab</a></td></tr>
-          </tbody>
-        </table></div>
-        <p>我的共同做法：不掩饰来源与失败，把 live / cache / fixture、REAL / SIMULATION 分开标注。</p>
-      </section>
-
       <section id="writing" className="section writing">
         <p className="eyebrow">Writing</p><h2>思考与笔记</h2>
         <p className="section-copy">关于学习如何发生、行动如何延续，以及我在技术学习中留下的解释。</p>
         <div className="article-grid">
           {sortedPosts.map((p) => (
             <Link className={`article-card${"featured" in p && p.featured ? " is-featured" : ""}`} href={`/writing/${p.slug}`} key={p.slug} prefetch={false}>
-              <span>{"series" in p && p.series ? p.series : p.tag}</span>
+              <span data-category={p.tag}>{"series" in p && p.series ? p.series : p.tag}</span>
               <h3 lang={"lang" in p ? p.lang : undefined}>{p.title}</h3>
               <small><time dateTime={p.date}>{fmtDate(p.date)}</time></small>
             </Link>
@@ -106,11 +85,8 @@ export default function HomePage() {
       </section>
 
       <section id="about" className="about">
-        <p className="eyebrow">{about.eyebrow}</p><h2>{about.heading}</h2>
-        <p className="status">2027 年春/夏我在找 Agent infra 方向的实习，上海、杭州、苏州。</p>
-        <p>{about.intro}</p>
-        <ul>{about.principles.map((line) => <li key={line}>{line}</li>)}</ul>
-        <h3 className="about-subheading">Now · {about.nowHeading}（更新于 {UPDATED}）</h3>
+        <p className="eyebrow">Now</p><h2>{about.nowHeading}</h2>
+        <p className="status">更新于 {UPDATED}</p>
         <ul className="about-list">
           {about.now.map((item) => (
             <li key={item.title}><strong>{item.title}</strong><span>{item.detail}</span>
@@ -118,14 +94,6 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
-        <h3 className="about-subheading">{about.stackHeading}</h3>
-        <div className="about-stack">{about.stack.map((item) => <span key={item}>{item}</span>)}</div>
-        <div className="about-contact-row">
-          <span className="contact-label">联系我 / Contact:</span>
-          <a className="contact-link" href={`mailto:${about.contactEmail}`}>{about.contactEmail} ↗</a>
-          <span className="contact-sep">/</span>
-          <a className="contact-link" href={about.githubUrl} target="_blank" rel="noreferrer">GitHub ↗</a>
-        </div>
       </section>
     </main>
   );

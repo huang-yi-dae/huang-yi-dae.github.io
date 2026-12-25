@@ -539,7 +539,7 @@ a{-webkit-tap-highlight-color:rgba(212,92,44,.15)}
  .intro{padding:40px 0 48px;display:block;min-height:0}
  .cta{display:grid;grid-template-columns:1fr;gap:10px}
  .cta .btn{justify-content:center}
- .account-menu{display:none}
+ .account-menu{display:block}
  .only-mobile{display:inline-flex;align-items:center;min-height:44px}
  .project-card,.article-card,.related-card{min-height:0!important}
  .site-header{height:auto;padding-block:8px;flex-wrap:wrap}
@@ -556,3 +556,21 @@ a{-webkit-tap-highlight-color:rgba(212,92,44,.15)}
 .article-content .article-toc a { text-decoration: underline; text-underline-offset: 3px; }
 .article-content .article-toc .toc-level-3 { margin-left: 1.25em; }
 .article-content [id^="section-"] { scroll-margin-top: 5rem; }
+
+/* Color stays in the article labels; the paper background remains warm ivory. */
+.article-card span[data-category="技术笔记"] { background:#f4deaf; color:#6f411b; }
+.article-card span[data-category="学习与行动"] { background:#e9dcf0; color:#5b3d75; }
+
+.account-menu summary { width:44px; height:44px; padding:0; justify-content:center; border-radius:50%; }
+.account-menu { flex:none; }
+@media (max-width:640px) { .account-menu { display:block; } }
+
+/* Long-form technical writing: readable tables, equations and nested sections. */
+.article-content .article-table { max-width:100%; overflow-x:auto; margin:24px 0; }
+.article-content .article-table table { display:table; border-collapse:collapse; min-width:100%; width:max-content; max-width:100%; }
+.article-content .article-table th, .article-content .article-table td { border:1px solid #d9d1c2; padding:9px 12px; text-align:left; vertical-align:top; white-space:normal; max-width:38em; }
+.article-content .article-table th { background:#efe8d9; font-weight:700; }
+.article-content .article-math { overflow-x:auto; padding:16px; margin:24px 0; background:#f4eee2; border-radius:8px; }
+.article-content .article-math math { font-size:1.08em; }
+.article-content .article-math .katex + .katex { display:block; margin-top:16px; }
+.article-content .article-toc .toc-level-4 { margin-left:2.5em; }

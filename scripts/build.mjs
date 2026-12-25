@@ -1,3 +1,4 @@
+import katex from "katex";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -42,10 +43,41 @@ function markdownToHtml(raw) {
     }
   };
   const closeList = () => {
-    if (listOpen) { html += "</ul>"; listOpen = false; }
+    if (listOpen) { html += `</${listOpen}>`; listOpen = false; }
   };
 
-  for (const line of lines) {
+  const tableCells = (line) => line.trim().slice(1, -1).split("|").map((cell) => cell.trim());
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    const line = lines[lineIndex];
+    if (!codeOpen && !mathOpen && line.trim() === "```latex") {
+      flushParagraph(); closeList();
+      const source = [];
+      while (lineIndex + 1 < lines.length && lines[lineIndex + 1].trim() !== "```") source.push(lines[++lineIndex]);
+      if (lineIndex + 1 < lines.length) lineIndex++;
+      const latex = source.join("\n");
+      const expressions = latex.split(/\n\s*\n/).filter((block) => block.trim());
+      html += '<div class="article-math">' + expressions.map((expression) => katex.renderToString(expression, {
+        displayMode: true, output: "mathml", trust: false, strict: "ignore", throwOnError: false,
+      })).join("") + '</div>';
+      continue;
+    }
+    if (!codeOpen && !mathOpen && /^\|.*\|$/.test(line.trim()) && /^\|(?:\s*:?-{3,}:?\s*\|)+$/.test((lines[lineIndex + 1] || "").trim())) {
+      const headers = tableCells(line);
+      const separator = tableCells(lines[lineIndex + 1]);
+      if (headers.length === separator.length) {
+        flushParagraph(); closeList();
+        lineIndex++;
+        const rows = [];
+        while (lineIndex + 1 < lines.length && /^\|.*\|$/.test(lines[lineIndex + 1].trim())) {
+          const cells = tableCells(lines[lineIndex + 1]);
+          if (cells.length !== headers.length) break;
+          rows.push(cells); lineIndex++;
+        }
+        html += '<div class="article-table"><table><thead><tr>' + headers.map((cell) => `<th scope="col">${inline(cell)}</th>`).join("") + '</tr></thead><tbody>' +
+          rows.map((row) => '<tr>' + row.map((cell) => `<td>${inline(cell)}</td>`).join("") + '</tr>').join("") + '</tbody></table></div>';
+        continue;
+      }
+    }
     if (line.startsWith("```")) {
       flushParagraph(); closeList();
       html += codeOpen ? "</code></pre>" : "<pre><code>";
@@ -76,7 +108,7 @@ function markdownToHtml(raw) {
       continue;
     }
 
-    const heading = /^(#{1,3})\s+(.+)$/.exec(line);
+    const heading = /^(#{1,6})\s+(.+)$/.exec(line);
     if (heading) {
       flushParagraph(); closeList();
       const level = heading[1].length;
@@ -87,8 +119,15 @@ function markdownToHtml(raw) {
     }
     if (/^[-*]\s+/.test(line)) {
       flushParagraph();
-      if (!listOpen) { html += "<ul>"; listOpen = true; }
+      if (listOpen !== "ul") { closeList(); html += "<ul>"; listOpen = "ul"; }
       html += `<li>${inline(line.replace(/^[-*]\s+/, ""))}</li>`;
+      continue;
+    }
+    const ordered = /^(\d+)\.\s+(.+)$/.exec(line);
+    if (ordered) {
+      flushParagraph();
+      if (listOpen !== "ol") { closeList(); html += "<ol>"; listOpen = "ol"; }
+      html += `<li>${inline(ordered[2])}</li>`;
       continue;
     }
     if (line.startsWith("> ")) {
@@ -133,9 +172,9 @@ function shell({ title, description, body, article = false, path: pagePath = "/"
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header"><a class="wordmark" href="${article ? "../" : "./"}">黄毅 Dae</a><nav><a href="${article ? "../#projects" : "#projects"}">Projects</a><a href="${article ? "../#writing" : "#writing"}">Writing</a><a href="${article ? "../#about" : "#about"}">About</a></nav></header>
+  <header class="site-header"><a class="wordmark" href="${article ? "../" : "./"}">黄毅 Dae</a><nav><a href="${article ? "../#projects" : "#projects"}">Projects</a><a href="${article ? "../#writing" : "#writing"}">Writing</a><a href="${article ? "../#about" : "#about"}">Now</a></nav></header>
   ${body}
-  <footer class="site-footer"><a href="mailto:dae201459@gmail.com">dae201459@gmail.com</a><a href="https://github.com/huang-yi-dae">GitHub</a><a href="${SITE}/rss.xml">RSS</a><a href="https://afdian.com/a/baobaodae">数字工具包 · 爱发电</a></footer>
+  <footer class="site-footer"><a href="mailto:${about.contactEmail}">${about.contactEmail}</a><a href="https://github.com/huang-yi-dae">GitHub</a><a href="${SITE}/rss.xml">RSS</a><a href="https://afdian.com/a/baobaodae">数字工具包 · 爱发电</a></footer>
 </body>
 </html>`;
 }
@@ -179,18 +218,16 @@ async function build() {
   }
 
   const sorted = [...articles].sort((a,b)=>String(b.date).localeCompare(String(a.date))).sort((a,b)=>(b.featured?1:0)-(a.featured?1:0));
-  const articleCards = sorted.map((article) => `<a class="article-card${article.featured ? " is-featured" : ""}" href="writing/${article.slug}.html"><span>${article.series || article.category}</span><h3${article.lang ? ` lang="${article.lang}"` : ""}>${article.title}</h3><small>${article.date}</small></a>`).join("");
+  const articleCards = sorted.map((article) => `<a class="article-card${article.featured ? " is-featured" : ""}" href="writing/${article.slug}.html"><span data-category="${escapeHtml(article.category)}">${article.series || article.category}</span><h3${article.lang ? ` lang="${article.lang}"` : ""}>${article.title}</h3><small>${article.date}</small></a>`).join("");
   const featuredSlugs = ["gradus","agentsradar","agentsearch","zhiheng"];
   const featured = featuredSlugs.map((slug)=>projects.find((p)=>p.slug===slug)).filter(Boolean);
   const lab = projects.filter((p)=>!featuredSlugs.includes(p.slug));
   const updated = new Date().toISOString().slice(0,10);
   const home = `<main id="main">
-    <section class="intro"><div class="intro-copyblock"><p class="eyebrow">黄毅（Dae）· 中国矿业大学 大三 · Agent infra</p><h1 class="hero-title">一些还在<br>变成现实的想法。</h1><p class="lede intro-copy">我把学习、思考与行动里容易断掉的那一步，做成能亲手体验的 AI 系统。</p><p class="status"><span class="dot" aria-hidden="true"></span> 2027 春/夏实习求职中 · 上海 / 杭州 / 苏州 · 更新于 ${updated}</p><div class="cta"><a class="btn btn-primary" href="https://gradus.dpdns.org/" target="_blank" rel="noopener noreferrer">体验 Gradus ↗</a><a class="btn" href="mailto:dae201459@gmail.com">发邮件</a></div></div><div class="desk" aria-label="探索者工作台"><a class="desk-note note-build" href="#projects"><small>正在构建</small><strong>把模糊意图<br>变成下一步</strong><span>打开作品 ↓</span></a><a class="desk-note note-think" href="#writing"><small>最近在想</small><strong>掌握感<br>不是能力</strong><span>阅读文章 ↗</span></a>${projects.filter((project) => project.desk).map((project) => `<a class="desk-note note-${project.slug}" href="${project.live}" target="_blank" rel="noreferrer"><small>作品 / ${project.order}</small><strong>${project.en}</strong><span>在线体验 ↗</span></a>`).join("")}</div></section>
+    <section class="intro"><div class="intro-copyblock"><p class="eyebrow">黄毅（Dae）· 中国矿业大学 大三 · Agent infra</p><h1 class="hero-title">一些还在<br>变成现实的想法。</h1><p class="lede intro-copy">我把学习、思考与行动里容易断掉的那一步，做成能亲手体验的 AI 系统。</p><p class="status"><span class="dot" aria-hidden="true"></span> 2027 春/夏实习求职中 · 上海 / 杭州 / 苏州 · 更新于 ${updated}</p><div class="cta"><a class="btn btn-primary" href="https://gradus.dpdns.org/" target="_blank" rel="noopener noreferrer">体验 Gradus ↗</a><a class="btn" href="mailto:${about.contactEmail}">发邮件</a></div></div><div class="desk" aria-label="探索者工作台"><a class="desk-note note-build" href="#projects"><small>正在构建</small><strong>把模糊意图<br>变成下一步</strong><span>打开作品 ↓</span></a><a class="desk-note note-think" href="#writing"><small>最近在想</small><strong>掌握感<br>不是能力</strong><span>阅读文章 ↗</span></a>${projects.filter((project) => project.desk).map((project) => `<a class="desk-note note-${project.slug}" href="${project.live}" target="_blank" rel="noreferrer"><small>作品 / ${project.order}</small><strong>${project.en}</strong><span>在线体验 ↗</span></a>`).join("")}</div></section>
     <section id="projects" class="section"><p class="eyebrow">Selected work</p><h2>作品</h2><div class="projects featured-grid">${featured.map(projectCard).join("")}</div><details class="more"><summary>更多实验与工具（${lab.length}）</summary><ul class="lab-list">${lab.map((p)=>`<li><h3>${p.name}${p.slug==="qwen3raglab" ? ` <span class="tag-neg">Negative result</span>` : ""}</h3><p>${p.slug==="qwen3raglab" ? "3 个 LoRA 均未过验收；保留了归因与复现脚本。" : p.description}</p><p class="links card-links"><a href="${p.repo}">源码 ↗</a>${p.live ? `<a href="${p.live}">打开作品 ↗</a>` : `<a href="${p.repo}">${p.slug==="agentsearch" ? "CLI 用法" : "README"} ↗</a>`}</p></li>`).join("")}</ul></details></section>
-    <section id="opensource" class="section opensource"><p class="eyebrow">Open source</p><h2>开源与社区</h2><p class="opensource-item"><a href="https://github.com/volcengine/OpenViking/pull/3019" target="_blank" rel="noreferrer">OpenViking #3019 · 已合并 ↗</a></p><p>修复向量数据库模块在 Windows 11 上遇到的 platform.machine() 空值和循环导入问题。</p><p>Datawhale 助教：设计 C++ LLM Engine 课程 Task02。</p></section>
-    <section id="map" class="section"><p class="eyebrow">Capability map</p><h2>Agent infra 能力地图</h2><div class="table-wrap"><table class="map-table"><thead><tr><th>层</th><th>我做过什么</th><th>证据</th></tr></thead><tbody><tr><td>工具接入（MCP）</td><td>Gradus 支持 MCP 接入；agents-radar 对外提供 MCP 工具</td><td><a href="https://github.com/huang-yi-dae/Gradus">Gradus 仓库</a> · <a href="https://github.com/huang-yi-dae/agents-radar">agents-radar 仓库</a></td></tr><tr><td>检索路由</td><td>agent-search：统一检索入口 + HTTP 402 按次计费；qwen3-rag-lab：两层 RAG</td><td><a href="https://github.com/huang-yi-dae/agent-search">agent-search</a> · <a href="https://github.com/huang-yi-dae/qwen3-rag-lab">qwen3-rag-lab</a></td></tr><tr><td>运行时与沙箱</td><td>文章《为什么绑定一个文件夹不算沙箱》；SGLang 离线 Agent runtime（进行中，2027-01 黑客松）</td><td><a href="writing/why-binding-a-folder-is-not-a-sandbox.html">文章</a></td></tr><tr><td>可信与可观测</td><td>ZhiHeng：live/cache/fixture/本地降级分级；CS336 Lab：REAL/SIMULATION 分级</td><td><a href="https://github.com/huang-yi-dae/zhiyan">ZhiHeng</a> · <a href="https://github.com/huang-yi-dae/cs336-lab">CS336 Lab</a></td></tr></tbody></table></div><p>我的共同做法：不掩饰来源与失败，把 live / cache / fixture、REAL / SIMULATION 分开标注。</p></section>
     <section id="writing" class="section writing"><p class="eyebrow">Writing</p><h2>思考与笔记</h2><p class="section-copy">关于学习如何发生、行动如何延续，以及我在技术学习中留下的解释。</p><div class="article-grid">${articleCards}</div></section>
-    <section id="about" class="about"><p class="eyebrow">${about.eyebrow}</p><h2>${about.heading}</h2><p class="status">2027 年春/夏我在找 Agent infra 方向的实习，上海、杭州、苏州。</p><p>${about.intro}</p>${about.principles.map((line) => `<p>${line}</p>`).join("")}<h3 class="about-subheading">Now · ${about.nowHeading}（更新于 ${updated}）</h3><ul class="about-list">${about.now.map((item) => `<li><strong>${item.title}</strong><span>${item.detail}</span>${item.linkUrl ? `<a href="${item.linkUrl}" target="_blank" rel="noreferrer">${item.linkLabel}</a>` : ""}</li>`).join("")}</ul><h3 class="about-subheading">${about.stackHeading}</h3><div class="about-stack">${about.stack.map((item) => `<span>${item}</span>`).join("")}</div><div class="about-contact-row"><span class="contact-label">联系我 / Contact:</span><a class="contact-link" href="mailto:${about.contactEmail}">${about.contactEmail} ↗</a><span class="contact-sep">/</span><a class="contact-link" href="${about.githubUrl}" target="_blank" rel="noreferrer">GitHub ↗</a></div></section>
+    <section id="about" class="about"><p class="eyebrow">Now</p><h2>${about.nowHeading}</h2><p class="status">更新于 ${updated}</p><ul class="about-list">${about.now.map((item) => `<li><strong>${item.title}</strong><span>${item.detail}</span>${item.linkUrl ? `<a href="${item.linkUrl}" target="_blank" rel="noreferrer">${item.linkLabel}</a>` : ""}</li>`).join("")}</ul></section>
   </main>`;
   await writeFile(path.join(outputDir, "index.html"), shell({ title: "黄毅（Dae）· Agent infra 开发者", description: "中国矿业大学大三，方向 Agent infra。作品：Gradus、agents-radar、agent-search。正在学习 SGLang，寻找 2027 春/夏实习。", body: home, path: "/" }));
   await cp(path.join(root, "styles.css"), path.join(outputDir, "styles.css"));

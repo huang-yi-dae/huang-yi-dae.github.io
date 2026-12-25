@@ -66,21 +66,11 @@ export default function AccountMenu({ user }: { user: User }) {
       open={isOpen}
       onToggle={handleToggle}
     >
-      <summary id="account-menu-summary" aria-expanded={isOpen} aria-haspopup="menu">
-        <span>{user ? user.name : "登录 / 注册"}</span>
-        <svg
-          className="summary-chevron"
-          width="13"
-          height="13"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <polyline points="6 9 12 15 18 9" />
+      <summary id="account-menu-summary" aria-label={user ? `账户菜单：${user.name}` : "账户菜单"} title="账户菜单" aria-expanded={isOpen}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" />
+          <circle cx="12" cy="9" r="3" />
+          <path d="M5.7 18.5a6.8 6.8 0 0 1 12.6 0" />
         </svg>
       </summary>
       <div id="account-menu-popover" className="account-popover" onClick={handleClose}>

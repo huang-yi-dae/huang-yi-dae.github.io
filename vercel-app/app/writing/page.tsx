@@ -19,7 +19,7 @@ export default function WritingPage() {
       <div className="article-grid">
         {articles.map((article) => (
           <Link className="article-card" href={`/writing/${article.slug}`} key={article.slug}>
-            <span>{article.category}</span>
+            <span data-category={article.category}>{article.category}</span>
             <h3>{article.title}</h3>
             <small>{article.date}</small>
           </Link>

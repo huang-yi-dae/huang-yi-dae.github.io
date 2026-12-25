@@ -1,3 +1,4 @@
+import katex from "katex";
 import fs from "node:fs";
 import path from "node:path";
 import posts from "../../content/posts.json";
@@ -55,7 +56,38 @@ export function markdownToHtml(raw: string): string {
     }
   };
 
-  for (const line of lines) {
+  const tableCells = (line: string) => line.trim().slice(1, -1).split("|").map((cell) => cell.trim());
+  for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+    const line = lines[lineIndex];
+    if (!codeOpen && !mathOpen && line.trim() === "```latex") {
+      flushParagraph(); closeList();
+      const source = [];
+      while (lineIndex + 1 < lines.length && lines[lineIndex + 1].trim() !== "```") source.push(lines[++lineIndex]);
+      if (lineIndex + 1 < lines.length) lineIndex++;
+      const latex = source.join("\n");
+      const expressions = latex.split(/\n\s*\n/).filter((block) => block.trim());
+      html += '<div class="article-math">' + expressions.map((expression) => katex.renderToString(expression, {
+        displayMode: true, output: "mathml", trust: false, strict: "ignore", throwOnError: false,
+      })).join("") + '</div>';
+      continue;
+    }
+    if (!codeOpen && !mathOpen && /^\|.*\|$/.test(line.trim()) && /^\|(?:\s*:?-{3,}:?\s*\|)+$/.test((lines[lineIndex + 1] || "").trim())) {
+      const headers = tableCells(line);
+      const separator = tableCells(lines[lineIndex + 1]);
+      if (headers.length === separator.length) {
+        flushParagraph(); closeList();
+        lineIndex++;
+        const rows = [];
+        while (lineIndex + 1 < lines.length && /^\|.*\|$/.test(lines[lineIndex + 1].trim())) {
+          const cells = tableCells(lines[lineIndex + 1]);
+          if (cells.length !== headers.length) break;
+          rows.push(cells); lineIndex++;
+        }
+        html += '<div class="article-table"><table><thead><tr>' + headers.map((cell) => `<th scope="col">${inline(cell)}</th>`).join("") + '</tr></thead><tbody>' +
+          rows.map((row) => '<tr>' + row.map((cell) => `<td>${inline(cell)}</td>`).join("") + '</tr>').join("") + '</tbody></table></div>';
+        continue;
+      }
+    }
     // Code blocks
     if (line.startsWith("```")) {
       flushParagraph();

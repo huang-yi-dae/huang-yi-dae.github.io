@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./styles.css";
+import about from "../../content/about.json";
 import SiteHeader from "@/components/site-header";
 import { SITE } from "@/lib/site";
 const DESC = "中国矿业大学大三，方向 Agent infra。作品：Gradus、agents-radar、agent-search。正在学习 SGLang，寻找 2027 春/夏实习。";
@@ -20,11 +21,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         <div id="main" tabIndex={-1}>{children}</div>
         <footer className="site-footer">
-          <a href="mailto:dae201459@gmail.com">dae201459@gmail.com</a>
+          <a href={`mailto:${about.contactEmail}`}>{about.contactEmail}</a>
           <a href="https://github.com/huang-yi-dae" rel="me noopener noreferrer">GitHub</a>
           <a href="/rss.xml">RSS</a>
           <a href="https://afdian.com/a/baobaodae" rel="noopener noreferrer">数字工具包 · 爱发电</a>
-          <a className="only-mobile" href="/sign-in">登录 / 注册</a>
         </footer>
       </body>
     </html>

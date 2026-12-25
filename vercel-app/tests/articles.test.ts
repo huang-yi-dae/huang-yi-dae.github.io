@@ -27,6 +27,17 @@ describe("technical article publishing", () => {
     expect(html).not.toContain("notion-file-block:");
   });
 
+  it("renders Agent fundamentals with original tables, equations and all heading levels", () => {
+    const html = getArticle("agent-fundamentals")!.contentHtml;
+    expect(html.match(/<table>/g)).toHaveLength(3);
+    expect(html.match(/<math[ >]/g)).toHaveLength(8);
+    expect(html.match(/<h4 id=/g)).toHaveLength(12);
+    expect(html).not.toContain("katex-error");
+    expect(html).toContain("5. 总结");
+    expect(html).toContain("MiniMax Code: Harness Engineering for Agent Efficiency");
+    expect(html).not.toContain("notion-file-block:");
+  });
+
   it("escapes captions and leaves untrusted image URLs and code fences inert", () => {
     const html = markdownToHtml('![A "<test>"](/article-assets/step-5-preview-indexer/a.png)');
     expect(html).toContain('alt="A &quot;&lt;test&gt;&quot;"');
