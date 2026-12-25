@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", locale: "zh_CN", url: SITE, siteName: "黄毅 · Dae", title: "黄毅（Dae）· Agent infra 开发者", description: DESC },
   twitter: { card: "summary_large_image" },
 };
-export const viewport: Viewport = { themeColor: "#f1f0e9", colorScheme: "light dark" };
+export const viewport: Viewport = { themeColor: "#f7f3e8", colorScheme: "light" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN">
