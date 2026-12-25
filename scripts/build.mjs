@@ -27,7 +27,7 @@ function inline(text) {
 }
 
 function markdownToHtml(raw) {
-  const cleaned = raw.replace(/^---[\s\S]*?---\s*/, "").trim();
+  const cleaned = raw.replace(/^---[\s\S]*?---\s*/, "").trim().replace(/^---\s*\n/, "").trim();
   const lines = cleaned.split(/\r?\n/);
   let html = "";
   let paragraph = [];
@@ -35,6 +35,8 @@ function markdownToHtml(raw) {
   let codeOpen = false;
   let mathOpen = false;
   const tocEntries = [];
+  let firstHeading = true;
+  let chapterMode = false;
 
   const flushParagraph = () => {
     if (paragraph.length) {
@@ -102,17 +104,22 @@ function markdownToHtml(raw) {
     }
     if (line.trim() === "[TOC]") {
       flushParagraph(); closeList();
-      html += "<!--article-toc-->";
       continue;
     }
 
     const heading = /^(#{1,6})\s+(.+)$/.exec(line);
     if (heading) {
       flushParagraph(); closeList();
-      const level = heading[1].length;
-      const id = level >= 2 ? `section-${tocEntries.length + 1}` : "";
-      if (id) tocEntries.push({ id, label: inline(heading[2]), level });
-      html += id ? `<h${level} id="${id}">${inline(heading[2])}</h${level}>` : `<h${level}>${inline(heading[2])}</h${level}>`;
+      const rawLevel = heading[1].length;
+      const isTitle = firstHeading && rawLevel === 1;
+      firstHeading = false;
+      if (isTitle) continue;
+      if (rawLevel === 1) chapterMode = true;
+      const level = chapterMode ? Math.min(6, rawLevel + 1) : Math.max(2, rawLevel);
+      const id = `section-${tocEntries.length + 1}`;
+      const label = inline(heading[2]).replace(/<a\b[^>]*>([\s\S]*?)<\/a>/g, "$1");
+      tocEntries.push({ id, label, level });
+      html += `<h${level} id="${id}">${inline(heading[2])}</h${level}>`;
       continue;
     }
     if (/^[-*]\s+/.test(line)) {
@@ -137,8 +144,13 @@ function markdownToHtml(raw) {
     paragraph.push(line.trim());
   }
   flushParagraph(); closeList();
-  const toc = `<nav class="article-toc" aria-label="文章目录"><strong>目录</strong><ul>${tocEntries.map(({ id, label, level }) => `<li class="toc-level-${level}"><a href="#${id}">${label}</a></li>`).join("")}</ul></nav>`;
-  return html.replace("<!--article-toc-->", toc);
+  if (tocEntries.length === 0) {
+    tocEntries.push({ id: "article-start", label: "正文", level: 2 });
+    html = '<div id="article-start"></div>' + html;
+  }
+  const links = `<ul>${tocEntries.map(({ id, label, level }) => `<li class="toc-level-${level}"><a href="#${id}">${label}</a></li>`).join("")}</ul>`;
+  const toc = `<aside class="article-toc" aria-label="文章目录"><nav class="toc-desktop" aria-label="文章目录"><strong class="toc-title">目录</strong>${links}</nav><details class="toc-compact"><summary><span>目录</span><span aria-hidden="true">☰</span></summary><nav aria-label="文章目录">${links}</nav></details></aside>`;
+  return toc + html;
 }
 
 function frontmatter(raw) {
@@ -173,6 +185,7 @@ function shell({ title, description, body, article = false, path: pagePath = "/"
   <header class="site-header"><a class="wordmark" href="${article ? "../" : "./"}">黄毅 Dae</a><nav><a href="${article ? "../#projects" : "#projects"}">Projects</a><a href="${article ? "../#writing" : "#writing"}">Writing</a><a href="${article ? "../#about" : "#about"}">Now</a></nav></header>
   ${body}
   <footer class="site-footer"><a href="mailto:${about.contactEmail}">${about.contactEmail}</a><a href="https://github.com/huang-yi-dae">GitHub</a><a href="${SITE}/rss.xml">RSS</a><a href="https://afdian.com/a/baobaodae">数字工具包 · 爱发电</a></footer>
+  ${article ? '<script>document.addEventListener("click",function(event){const link=event.target instanceof Element&&event.target.closest(".toc-compact a");if(link&&link.getAttribute("href")?.startsWith("#"))link.closest("details").open=false;});</script>' : ""}
 </body>
 </html>`;
 }
@@ -208,7 +221,7 @@ async function build() {
     const suggested = [...related, ...fallback].slice(0, 3);
 
     const relatedHtml = suggested.length > 0
-      ? `<section class="related-articles" id="related-articles"><p class="eyebrow">Related Articles</p><h2>相关阅读</h2><div class="related-grid">${suggested.map((item) => `<a class="related-card" href="${item.slug}.html"><span>${item.category}</span><h3>${item.title}</h3><small>${item.date}</small></a>`).join("")}</div></section>`
+      ? `<section class="related-articles" id="related-articles"><p class="eyebrow">Related Articles</p><h2>相关阅读</h2><div class="related-grid">${suggested.map((item) => `<a class="related-card" href="${item.slug}.html"><span data-category="${escapeHtml(item.category)}">${item.category}</span><h3>${item.title}</h3><small>${item.date}</small></a>`).join("")}</div></section>`
       : "";
 
     const articleBody = `<main id="main" class="article-wrap"><a class="back-link" href="../#writing">← Writing</a><article class="article"><p class="eyebrow">${article.category}${article.date ? ` · ${article.date}` : ""}</p><h1${article.lang ? ` lang="${article.lang}"` : ""}>${article.title}</h1><div class="article-content">${article.html}</div></article>${relatedHtml}</main>`;

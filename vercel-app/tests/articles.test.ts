@@ -38,6 +38,25 @@ describe("technical article publishing", () => {
     expect(html).not.toContain("notion-file-block:");
   });
 
+  it("builds a floating desktop directory and compact directory for every article", () => {
+    for (const { slug } of getAllArticles()) {
+      const html = getArticle(slug)!.contentHtml;
+      expect(html).not.toContain("[TOC]");
+      const desktop = html.match(/<nav class="toc-desktop"[\s\S]*?<\/nav>/)?.[0];
+      const compact = html.match(/<details class="toc-compact"[\s\S]*?<\/details>/)?.[0];
+      expect(desktop).toBeTruthy();
+      expect(compact).toBeTruthy();
+      const links = (source: string) => [...source.matchAll(/href="#([^"]+)"/g)].map((entry) => entry[1]);
+      const ids = links(desktop!);
+      expect(ids.length).toBeGreaterThan(0);
+      expect(links(compact!)).toEqual(ids);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of ids) expect(html).toContain(`id="${id}"`);
+    }
+    expect(getArticle("why-binding-a-folder-is-not-a-sandbox")?.contentHtml).toContain("挂载表与路径映射");
+    expect(getArticle("lagrange-duality")?.contentHtml).toContain("Geometry of Constrained Optimization");
+  });
+
   it("escapes captions and leaves untrusted image URLs and code fences inert", () => {
     const html = markdownToHtml('![A "<test>"](/article-assets/step-5-preview-indexer/a.png)');
     expect(html).toContain('alt="A &quot;&lt;test&gt;&quot;"');

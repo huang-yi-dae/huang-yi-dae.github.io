@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FavoriteButton from "@/components/favorite-button";
+import ArticleTocControls from "@/components/article-toc-controls";
 import type { Metadata } from "next";
 import { getArticle, getRelatedArticles } from "@/lib/articles";
 import posts from "../../../../content/posts.json";
@@ -21,6 +22,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   return (
     <main className="article-wrap">
+      <ArticleTocControls />
       <div className="article-top-nav">
         <Link className="back-link" href="/#writing">
           ← 返回文章列表
@@ -50,7 +52,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
                 href={`/writing/${rel.slug}`}
                 className="related-card"
               >
-                <span>{rel.category}</span>
+                <span data-category={rel.category}>{rel.category}</span>
                 <h3>{rel.title}</h3>
                 <small>{rel.date}</small>
               </Link>
