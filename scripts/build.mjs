@@ -1,4 +1,3 @@
-import katex from "katex";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -8,6 +7,7 @@ const outputDir = path.join(root, "dist");
 const projects = JSON.parse(await readFile(path.join(root, "content", "projects.json"), "utf8"));
 const about = JSON.parse(await readFile(path.join(root, "content", "about.json"), "utf8"));
 const posts = JSON.parse(await readFile(path.join(root, "content", "posts.json"), "utf8"));
+const renderedMath = JSON.parse(await readFile(path.join(root, "content", "math-rendered.json"), "utf8"));
 const SITE = "https://baobaodae.dpdns.org";
 const fmtDate = (iso) => String(iso).slice(0,7).replace("-",".");
 
@@ -56,9 +56,7 @@ function markdownToHtml(raw) {
       if (lineIndex + 1 < lines.length) lineIndex++;
       const latex = source.join("\n");
       const expressions = latex.split(/\n\s*\n/).filter((block) => block.trim());
-      html += '<div class="article-math">' + expressions.map((expression) => katex.renderToString(expression, {
-        displayMode: true, output: "mathml", trust: false, strict: "ignore", throwOnError: false,
-      })).join("") + '</div>';
+      html += '<div class="article-math">' + expressions.map((expression) => (Object.hasOwn(renderedMath, expression.trim()) ? renderedMath[expression.trim()] : `<pre class="math"><code>${escapeHtml(expression)}</code></pre>`)).join("") + '</div>';
       continue;
     }
     if (!codeOpen && !mathOpen && /^\|.*\|$/.test(line.trim()) && /^\|(?:\s*:?-{3,}:?\s*\|)+$/.test((lines[lineIndex + 1] || "").trim())) {
