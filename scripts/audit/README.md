@@ -1,0 +1,27 @@
+# 浏览器检查
+
+从仓库根目录执行。测试工具单独安装，站点构建和运行都不依赖 Playwright。
+
+```sh
+npm install --no-package-lock
+npm run build:static
+npm run lint
+npm test --workspace=vercel-app
+npm run build
+npm install --prefix scripts/audit --no-package-lock --ignore-scripts
+npx --prefix scripts/audit playwright install chromium
+```
+
+在两个终端分别运行 `node scripts/audit/serve.mjs dist 4210` 和 `cd vercel-app && ../node_modules/.bin/next start -H 127.0.0.1 -p 4211`。先访问两个首页确认服务就绪。Next 在 standalone 输出模式会提示使用独立服务器，本地对比统一用同版本的 `next start` 加载生产构建。每次构建后重启两个进程，避免沿用上次资源。也可用 `NEXT_URL`、`PAGES_URL` 指定其他已构建的本地服务，末尾不加斜杠。
+
+```sh
+RESULTS=measurements.json node scripts/audit/measure.mjs
+node scripts/audit/csv.mjs measurements.json > results.csv
+RESULTS=motion.json node scripts/audit/motion.mjs
+```
+
+自备 Chromium 可设置 `CHROMIUM_PATH`，使用 SwiftShader 另设 `SOFTWARE_GL=1`。测量建议串行进行，加载默认 5 轮，动效默认 3 轮，`RUNS` 可覆盖。基线复现可从本分支运行测试脚本，把两条 URL 指向独立的基线构建。
+
+- 1440×900、DPR 1、未限速。390×844、DPR 2、触控、CDP 模拟 150 ms 延迟、下行 200000 B/s、上行 93750 B/s、CPU 四倍降速。
+- 每个页面独立新上下文，在 load 后 3 秒读取 Paint、LCP、CLS、Long Tasks 和 Resource Timing。统计 transferSize 大于零的导航及子资源编码后正文，不含传输头。内嵌脚本算在 HTML 里。blocking 是 FCP 后启动的长任务超过 50 ms 的时间和，受观察窗口限制，不能视为 Lighthouse TBT、INP 或真实用户数据。
+- 绘制测试单独进行，不叠加网络或 CPU 限速。暖机 600 ms 后连续 4 秒统计 WebGL drawArrays 提交及其间隔，另测暂停 750 ms 新增调用数。画布面积是各缓冲区宽高乘积之和，不能换算成耗电量或真实 GPU 吞吐。
