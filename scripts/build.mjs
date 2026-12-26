@@ -225,7 +225,7 @@ async function build() {
       ? `<section class="related-articles" id="related-articles"><p class="eyebrow">Related Articles</p><h2>相关阅读</h2><div class="related-grid">${suggested.map((item) => `<a class="related-card" href="${item.slug}.html"><span data-category="${escapeHtml(item.category)}">${item.category}</span><h3>${item.title}</h3><small>${item.date}</small></a>`).join("")}</div></section>`
       : "";
 
-    const articleBody = `<main id="main" class="article-wrap"><a class="back-link" href="../#writing">← Writing</a><article class="article"><p class="eyebrow">${article.category}${article.date ? ` · ${article.date}` : ""}</p><h1${article.lang ? ` lang="${article.lang}"` : ""}>${article.title}</h1><div class="article-content">${article.html}</div></article>${relatedHtml}</main>`;
+    const articleBody = `<main id="main" class="article-wrap"><a class="back-link" href="../#writing">← Writing</a><article class="article"><p class="eyebrow">${article.category}${article.date ? ` · ${article.date}` : ""}</p><h1${article.lang ? ` lang="${article.lang}"` : ""}>${article.title}</h1><div class="article-content" lang="${article.lang || "zh-CN"}">${article.html}</div></article>${relatedHtml}</main>`;
     await writeFile(path.join(outputDir, "writing", `${article.slug}.html`), shell({ title: `${article.title} · 黄毅 Dae`, description: article.title, body: articleBody, article: true, path: `/writing/${article.slug}` }));
   }
 
@@ -242,7 +242,7 @@ async function build() {
     <section id="about" class="about"><p class="eyebrow">Now</p><h2>${about.nowHeading}</h2><p class="status">更新于 ${updated}</p><ul class="about-list">${about.now.map((item) => `<li><strong>${item.title}</strong><span>${item.detail}</span>${item.linkUrl ? `<a href="${item.linkUrl}" target="_blank" rel="noreferrer">${item.linkLabel}</a>` : ""}</li>`).join("")}</ul></section>
   </main>`;
   await writeFile(path.join(outputDir, "index.html"), shell({ title: "黄毅（Dae）· Agent infra 开发者", description: "中国矿业大学大三，方向 Agent infra。作品：Gradus、agents-radar、agent-search。正在学习 SGLang，寻找 2027 春/夏实习。", body: home, path: "/" }));
-  await cp(path.join(root, "styles.css"), path.join(outputDir, "styles.css"));
+  await writeFile(path.join(outputDir, "styles.css"), (await readFile(path.join(root, "styles.css"), "utf8")) + "\n" + (await readFile(path.join(root, "typography.css"), "utf8")));
   await cp(path.join(root, "vercel-app", "public", "article-assets"), path.join(outputDir, "article-assets"), { recursive: true });
   await writeFile(path.join(outputDir, "404.html"), shell({ title: "页面不存在 · 黄毅 Dae", description: "页面不存在", body: `<main id="main" class="article-wrap"><h1>这一页还不存在</h1><p><a href="/">回到首页</a> · <a href="${SITE}">前往主站</a></p></main>`, path: "/" }));
   await writeFile(path.join(outputDir, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);

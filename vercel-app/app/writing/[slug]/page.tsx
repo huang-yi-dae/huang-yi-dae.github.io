@@ -37,6 +37,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <h1 lang={posts.find((p) => p.slug === slug && "lang" in p)?.lang}>{article.title}</h1>
         <div
           className="article-content"
+          lang={posts.find((p) => p.slug === slug && "lang" in p)?.lang || "zh-CN"}
           dangerouslySetInnerHTML={{ __html: article.contentHtml }}
         />
       </article>

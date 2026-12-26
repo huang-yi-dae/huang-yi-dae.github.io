@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./styles.css";
+import "../../typography.css";
 import about from "../../content/about.json";
 import SiteHeader from "@/components/site-header";
 import { SITE } from "@/lib/site";
