@@ -1,7 +1,6 @@
 // A localized 2.5D WebGL effect for the actual side-profile illustration.
 // No full Live2D rig, tracking, or network API. The CSS background is the fallback.
-export function initCharacterMotion() {
-  const scene=document.querySelector(".night-home");
+export function initCharacterMotion(scene) {
   if(!scene)return ()=>{};
   const art=scene.querySelector(".night-image"),canvas=scene.querySelector(".character-motion"),button=scene.querySelector(".pet-head"),status=scene.querySelector(".pet-feedback");
   if(!art||!canvas||!button)return ()=>{};

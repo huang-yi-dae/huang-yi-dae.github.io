@@ -2,8 +2,8 @@ import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { initArticleToc } from "../vercel-app/lib/article-toc.mjs";
 import { renderScene } from "../vercel-app/lib/scene-pages.mjs";
-import { initSceneEffects } from "../vercel-app/lib/scene-effects.mjs";
-import { initCharacterMotion } from "../vercel-app/lib/character-motion.mjs";
+import { initRoom } from "../vercel-app/lib/room-effects.mjs";
+import { bindDisclosure } from "../vercel-app/lib/disclosure.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content", "writing");
@@ -167,7 +167,9 @@ function frontmatter(raw) {
 }
 
 function shell({ title, description, body, article = false, scene = false, path: pagePath = "/" }) {
-  const base = pagePath === "/" ? "./" : "../";
+  const base = pagePath === "/" ? "/" : "../";
+  const home = scene && pagePath === "/";
+  const css = home ? "night" : scene ? "scenes" : "reading";
   const active = (name) => pagePath.startsWith("/"+name) ? ' aria-current="page"' : "";
   return `<!doctype html>
 <html lang="zh-CN">
@@ -184,23 +186,33 @@ function shell({ title, description, body, article = false, scene = false, path:
   <meta property="og:description" content="${escapeHtml(description)}">
   <link rel="alternate" type="application/rss+xml" href="${SITE}/rss.xml">
   <title>${escapeHtml(title)}</title>
-  <link rel="stylesheet" href="${base}styles.css">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  ${home ? '<link rel="preload" as="image" href="/scene-assets/night.webp" fetchpriority="high">' : ""}
+  <link rel="stylesheet" href="${base}${css}.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header"><a class="wordmark" href="${base}">黄毅 Dae</a><nav><a href="${base}projects/"${active("projects")}>Projects</a><a href="${base}writing/"${active("writing")}>Writing</a><a href="${base}now/"${active("now")}>Now</a></nav></header>
+  <header class="site-header"><a class="wordmark" href="${base}">黄毅 Dae</a><nav aria-label="主导航"><a href="${base}projects/"${active("projects")}>Projects</a><a href="${base}writing/"${active("writing")}>Writing</a><a href="${base}now/"${active("now")}>Now</a>
+    <details class="account-menu">
+      <summary aria-label="账户菜单" title="账户菜单">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9" r="3"/><path d="M5.7 18.5a6.8 6.8 0 0 1 12.6 0"/>
+        </svg>
+      </summary>
+      <div class="account-popover">
+        <div class="popover-user-info"><span class="popover-user-name">账户服务</span><span class="popover-user-email">前往主站登录、注册或管理个人资料。</span></div>
+        <a class="popover-link" href="${SITE}/sign-in">登录</a><a class="menu-primary" href="${SITE}/sign-up">注册账号</a>
+      </div>
+    </details>
+  </nav></header>
   ${body}
   <footer class="site-footer"><a href="mailto:${about.contactEmail}">${about.contactEmail}</a><a href="https://github.com/huang-yi-dae">GitHub</a><a href="${SITE}/rss.xml">RSS</a><a href="https://afdian.com/a/baobaodae">数字工具包 · 爱发电</a></footer>
-  ${article ? '<script>(' + initArticleToc.toString() + ')();</script>' : scene ? '<script>(' + initSceneEffects.toString() + ')();(' + initCharacterMotion.toString() + ')();</script>' : ""}
+  <script> (${bindDisclosure.toString()})(document.querySelector(".account-menu"));</script>
+  ${article ? '<script>(' + initArticleToc.toString() + ')();</script>'
+    : home ? '<script type="module">import { initSceneEffects } from "/scene-effects.mjs"; initSceneEffects(document.querySelector(".night-home"));</script>'
+    : scene ? '<script>(' + initRoom.toString() + ')(document.querySelector(".room-scene"));</script>' : ""}
 </body>
 </html>`;
-}
-
-function projectCard(project) {
-  const liveLink = project.live
-    ? `<a href="${project.live}" target="_blank" rel="noreferrer">打开作品 ↗</a>`
-    : `<a href="${project.repo}" target="_blank" rel="noreferrer">${project.slug === "agentsearch" ? "CLI 用法" : "README"} ↗</a>`;
-  return `<article class="project-card project-${project.order}"><div class="project-order">/${project.order}</div><div><p class="eyebrow">${project.en}</p><h3>${project.name}</h3><p class="project-description">${project.description}</p><details class="detail"><summary>展开详细说明</summary><p>${project.detail}</p></details><div class="tags">${project.tags.slice(0,3).map((tag) => `<span>${tag}</span>`).join("")}</div><p class="links card-links"><a href="${project.repo}" target="_blank" rel="noreferrer">源码 ↗</a>${liveLink}</p></div></article>`;
 }
 
 async function build() {
@@ -243,7 +255,15 @@ async function build() {
     const out=kind==="home"?outputDir:path.join(outputDir,kind);await mkdir(out,{recursive:true});
     await writeFile(path.join(out,"index.html"),shell({title,description,body,scene:true,path:url}));
   }
-  await writeFile(path.join(outputDir, "styles.css"), (await Promise.all(["styles.css","typography.css","scenes.css"].map(file=>readFile(path.join(root,file),"utf8")))).join("\n"));
+  const baseCss = await readFile(path.join(root, "styles.css"), "utf8");
+  for (const [name, file] of [["night", "night"], ["scenes", "scenes"], ["reading", "typography"]]) {
+    const css = await readFile(path.join(root, file + ".css"), "utf8");
+    await writeFile(path.join(outputDir, name + ".css"), baseCss + "\n" + css);
+  }
+  for (const file of ["character-motion.mjs", "scene-effects.mjs"]) {
+    await cp(path.join(root, "vercel-app", "lib", file), path.join(outputDir, file));
+  }
+  await cp(path.join(root, "vercel-app", "app", "icon.svg"), path.join(outputDir, "icon.svg"));
   await cp(path.join(root, "vercel-app", "public", "scene-assets"), path.join(outputDir, "scene-assets"), {recursive:true});
   await cp(path.join(root, "vercel-app", "public", "article-assets"), path.join(outputDir, "article-assets"), { recursive: true });
   await writeFile(path.join(outputDir, "404.html"), shell({ title: "页面不存在 · 黄毅 Dae", description: "页面不存在", body: `<main id="main" class="article-wrap"><h1>这一页还不存在</h1><p><a href="/">回到首页</a> · <a href="${SITE}">前往主站</a></p></main>`, path: "/" }));

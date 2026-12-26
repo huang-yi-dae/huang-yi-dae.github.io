@@ -1,0 +1,168 @@
+/* A full-bleed night, with the same illustration underneath the motion layer. */
+html:has(.night-home), body:has(.night-home) { color-scheme: dark; background: #07122d; color: #f5f4f2; }
+body:has(.night-home) { --focus: #d2e4ff; }
+body:has(.night-home) .site-header { border-color: #d3e1ff30; }
+body:has(.night-home) :is(.wordmark,.site-header nav > a,.account-menu summary) { color: #f5f4f2; }
+body:has(.night-home) .account-menu[open] summary { background: #d0e0ff22; }
+body:has(.night-home) .site-footer { color: #c5d3ed; border-color: #d3e1ff30; }
+.night-home {
+  --scene-x: 0; --scene-y: 0; --bottom-space: var(--footer-size);
+  position: relative; isolation: isolate; overflow: hidden; margin-top: calc(-1 * var(--header-size));
+  background: #07122d; color: #f5f4f2;
+}
+.night-image, .night-shade, .night-stars { position: absolute; inset: 0; pointer-events: none; }
+.night-image {
+  inset: -10px; z-index: -3; background: #081536 url("/scene-assets/night.webp") 70% center / cover no-repeat;
+  transform: translate(calc(var(--scene-x) * -10px),calc(var(--scene-y) * -7px));
+  transition: transform .6s cubic-bezier(.2,.8,.2,1);
+}
+.night-shade {
+  z-index: -2;
+  background:
+    linear-gradient(90deg, #040a1cf2 0%, #050c1fc9 26%, #050d2169 50%, #050c1d0a 76%),
+    linear-gradient(0deg, #040a1afa, #040a1a85 15%, transparent 32%, transparent 78%, #040a1aa6);
+}
+.night-stars { z-index: -1; width: 100%; height: 100%; }
+.night-inner {
+  position: relative; display: flex; flex-direction: column; margin: 0 auto; width: var(--site-width);
+  min-height: 100vh; min-height: 100svh; padding-block: var(--header-size) var(--bottom-space);
+}
+.night-copy { width: min(560px,58%); margin-block: auto; padding-block: clamp(22px,4svh,52px) 10px; }
+.night-home .scene-kicker {
+  display: flex; align-items: center; gap: 10px; color: #c1cfe9; margin: 0 0 26px;
+  font: 600 .75rem/1.45 var(--font-sans); letter-spacing: .17em;
+}
+.night-home .scene-kicker > span { width: 24px; height: 1px; background: currentColor; }
+.night-identity { color: #bfcae0; font-size: .875rem; margin: 0 0 12px; }
+.night-home h1 {
+  font: 650 clamp(2.45rem,4.85vw,4.3rem)/1.24 var(--font-serif); margin: 0;
+  text-wrap: pretty; overflow-wrap: anywhere;
+}
+.night-intro { color: #e0e8f6; line-height: 1.85; font-size: 1.025rem; margin: 22px 0 16px; }
+.night-status {
+  display: flex; align-items: center; gap: 9px; font-size: .8125rem; line-height: 1.65; color: #c4d1ea; margin: 0;
+}
+.night-status span { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #d9e8ff; box-shadow: 0 0 10px #c6d8ef9c; }
+.night-destinations {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,5.5rem),1fr));
+  gap: 12px; margin: 30px 0 10px;
+}
+.night-destinations a {
+  display: grid; align-content: start; gap: 6px; color: inherit;
+  border-top: 1px solid #adbad58c; border-bottom: 1px solid #adbad538;
+  text-decoration: none; padding: 12px 6px 12px 0;
+  transition: color var(--motion-fast), border-color var(--motion-fast), background var(--motion-fast);
+}
+.night-destinations small { font: 500 .67rem/1.5 var(--font-sans); letter-spacing: .1em; color: #bfd1ef; }
+.night-destinations strong { font-size: 1rem; font-weight: 600; display: flex; justify-content: space-between; gap: 4px; }
+.night-destinations i { font-style: normal; font-weight: 400; color: #bad3ff; transition: transform var(--motion-fast); }
+.night-destinations a:is(:focus-visible,:active) { border-color: #dbe8ff; color: #d3e3ff; background: #b6d4ff19; }
+.night-contact { display: flex; gap: 0 20px; flex-wrap: wrap; }
+.night-contact a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: #d7e3f6; font-size: .875rem; }
+.night-bottom { display: flex; min-height: 76px; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding-block: 12px 20px; }
+.night-caption {
+  margin-left: auto; display: flex; align-items: center; gap: 10px;
+  color: #d5e1f8; font: 500 .6875rem/1.6 var(--font-sans); letter-spacing: .12em;
+}
+.night-caption small { font-size: .75rem; letter-spacing: .04em; color: #c2d0ea; }
+.caption-star { color: #d9e6fb; font-size: 2.25rem; font-weight: 300; }
+.scene-index {
+  color: #b6c6e1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  font: 500 .75rem/1.4 var(--font-mono);
+}
+.scene-index span { color: #e1e7f5; }
+.scene-index i { width: 32px; height: 1px; background: #96a4c073; }
+.night-motion-toggle {
+  min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 10px; border: 1px solid transparent; border-radius: 6px;
+  color: #ccdaf3; font: 500 .8125rem/1.4 var(--font-sans); background: transparent;
+  transition: background var(--motion-fast), border-color var(--motion-fast);
+}
+.night-motion-toggle > span:first-child { display: inline-grid; place-items: center; min-width: 1.25em; }
+.night-motion-toggle:focus-visible, .night-motion-toggle:active { color: #f3f6ff; border-color: #d3e3ff80; background: #09142e66; }
+.character-motion { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; pointer-events: none; }
+.night-home[data-motion-paused="true"] .night-image { transform: none; transition: none; }
+.night-home[data-motion-paused="true"] :is(.night-stars,.character-motion) { visibility: hidden !important; }
+.pet-head {
+  position: absolute; z-index: 2; border: 0; border-radius: 50%; background: transparent; color: #dce8ff;
+  padding: 0; display: grid; place-items: center; outline-offset: 4px;
+}
+.pet-head[hidden], .night-motion-toggle[hidden] { display: none; }
+.pet-head span {
+  opacity: 0; font: 400 1.5rem/1 var(--font-serif); text-shadow: 0 0 12px #b4d2fd;
+  transform: translate(44px,-18px); transition: opacity .2s,transform .55s ease-out;
+}
+.pet-head:focus-visible span { opacity: .75; }
+.pet-head[data-petting="true"] span { opacity: .95; transform: translate(44px,-28px) scale(1.12); }
+.night-home[data-motion-paused="true"] .pet-head span { transition: none; transform: none; }
+@media (hover:hover) {
+  body:has(.night-home) :is(.site-header nav > a,.site-footer a,.wordmark,.night-contact a):hover { color: #d9e9ff; }
+  body:has(.night-home) .account-menu summary:hover { background: #d0e0ff22; }
+  .night-destinations a:hover { border-color: #dbe8ff; color: #d3e3ff; background: #b6d4ff0d; }
+  .night-destinations a:hover i { transform: translate(2px,-2px); }
+  .night-motion-toggle:enabled:hover { color: #f3f6ff; border-color: #d3e3ff80; background: #09142e66; }
+  .pet-head:not([data-petting]):hover span { opacity: .52; }
+}
+@media (min-width:701px) {
+  body:has(.night-home) .site-footer { margin-top: calc(-1 * var(--footer-size)); }
+}
+@media (min-width:701px) and (max-height:800px) {
+  body:has(.night-home) { --header-size: 64px; --footer-size: 56px; }
+  body:has(.night-home) .site-footer { padding-block: 4px; }
+  .night-home h1 { font-size: clamp(2.4rem,min(4.8vw,8svh),4.1rem); }
+  .night-copy { padding-block: 16px 4px; }
+  .night-home .scene-kicker { margin-bottom: 14px; }
+  .night-identity { margin-bottom: 8px; }
+  .night-intro { margin: 14px 0 10px; }
+  .night-destinations { margin: 18px 0 4px; }
+  .night-destinations a { padding-block: 8px; }
+  .night-bottom { min-height: 50px; padding-block: 0 6px; }
+}
+@media (min-width:701px) and (max-width:950px) {
+  .night-copy { width: 60%; }
+  .night-destinations { gap: 8px; }
+  .night-destinations strong { font-size: .9rem; }
+  .night-destinations small { font-size: .625rem; letter-spacing: .05em; }
+}
+@media (max-width:700px) {
+  .night-home { --portrait: clamp(442px,min(164vw,80svh),780px); --bottom-space: max(10px,env(safe-area-inset-bottom)); }
+  .night-inner { padding-top: calc(var(--portrait) * .5); }
+  .night-image { bottom: auto; height: var(--portrait); background-position: 83% center; }
+  .night-shade {
+    background:
+      linear-gradient(180deg,#040c22bf 0,transparent calc(var(--portrait)*.24),#07122d0d calc(var(--portrait)*.4),#07122dd9 calc(var(--portrait)*.64),#07122d calc(var(--portrait) - 12px)),
+      linear-gradient(90deg,#05102646,transparent 85%);
+  }
+  .night-copy { width: 100%; padding: 0; margin-block: auto 0; }
+  .night-home .scene-kicker { margin-bottom: 14px; font-size: .6875rem; }
+  .night-identity { font-size: .77rem; margin-bottom: 10px; }
+  .night-home h1 { font-size: clamp(1.75rem,9vw,2.8rem); }
+  .night-intro { font-size: .94rem; margin: 16px 0 12px; }
+  .night-status { font-size: .75rem; }
+  .desktop-break, .night-caption { display: none; }
+  .night-destinations { gap: 8px; margin: 22px 0 6px; }
+  .night-destinations a { padding: 10px 2px 10px 0; }
+  .night-destinations small { font-size: .61rem; letter-spacing: .04em; }
+  .night-destinations strong { font-size: .85rem; line-height: 1.5; }
+  .night-contact a { font-size: .825rem; }
+  .night-bottom { min-height: 52px; justify-content: space-between; gap: 4px; padding: 8px 0 0; }
+  .scene-index { gap: 6px; font-size: .6875rem; }
+  .scene-index i { width: 24px; }
+  .night-motion-toggle { padding: 6px; font-size: .75rem; }
+  .pet-head span { transform: translate(18px,-10px); }
+  .pet-head[data-petting="true"] span { transform: translate(18px,-20px); }
+}
+@media (max-width:700px) and (max-height:700px) {
+  .night-home .scene-kicker { display: none; }
+  .night-home h1 { font-size: clamp(1.75rem,8.5vw,2.1rem); }
+  .night-identity { margin-bottom: 5px; }
+  .night-intro { font-size: .875rem; line-height: 1.65; margin: 10px 0 8px; }
+  .night-status { font-size: .72rem; }
+  .night-destinations { margin: 12px 0 2px; }
+  .night-destinations a { padding-block: 8px; }
+  .night-bottom { min-height: 44px; padding-top: 0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .night-image, .pet-head span, .pet-head[data-petting="true"] span { transform: none; }
+  .night-stars, .character-motion { visibility: hidden !important; }
+}

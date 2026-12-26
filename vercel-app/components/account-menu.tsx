@@ -3,111 +3,82 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { bindDisclosure } from "@/lib/disclosure.mjs";
 import LogoutButton from "@/components/logout-button";
 
-type User = { name: string; email: string } | null;
+type User = { name: string; email: string };
 
-export default function AccountMenu({ user }: { user: User }) {
-  const [isOpen, setIsOpen] = useState(false);
+export default function AccountMenu() {
   const menuRef = useRef<HTMLDetailsElement>(null);
-  const pathname = usePathname();
+  const path = usePathname();
+  const previous = useRef(path);
+  const [user, setUser] = useState<User | null>(null);
+  const [state, setState] = useState<"idle" | "loading" | "ready" | "error">("idle");
 
-  // Close the dropdown when route changes
   useEffect(() => {
-    setIsOpen(false);
-    if (menuRef.current) {
-      menuRef.current.open = false;
+    const menu = menuRef.current!;
+    if (previous.current !== path) {
+      menu.open = false;
+      previous.current = path;
+      setUser(null);
+      setState("idle");
     }
-  }, [pathname]);
-
-  // Robust click outside and Escape key listeners
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent | TouchEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-        menuRef.current.open = false;
-      }
+    const unbind = bindDisclosure(menu);
+    let controller: AbortController | undefined;
+    function check() {
+      controller?.abort();
+      if (!menu.open) return;
+      controller = new AbortController();
+      const { signal } = controller;
+      setState("loading");
+      fetch("/api/auth/me", { signal, cache: "no-store" })
+        .then(response => {
+          if (!response.ok) throw new Error("Account unavailable");
+          return response.json();
+        })
+        .then(data => {
+          if (signal.aborted) return;
+          setUser(data.user ?? null);
+          setState("ready");
+        })
+        .catch(() => { if (!signal.aborted) setState("error"); });
     }
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setIsOpen(false);
-        if (menuRef.current) {
-          menuRef.current.open = false;
-        }
-      }
-    }
-
-    // Attach document-level listeners unconditionally so any click outside is captured
-    document.addEventListener("click", handleClickOutside, true);
-    document.addEventListener("keydown", handleKeyDown);
+    menu.addEventListener("toggle", check);
+    if (menu.open) check();
     return () => {
-      document.removeEventListener("click", handleClickOutside, true);
-      document.removeEventListener("keydown", handleKeyDown);
+      controller?.abort();
+      menu.removeEventListener("toggle", check);
+      unbind();
     };
-  }, []);
-
-  const handleToggle = (e: React.SyntheticEvent<HTMLDetailsElement>) => {
-    setIsOpen(e.currentTarget.open);
-  };
-
-  const handleClose = () => {
-    setIsOpen(false);
-    if (menuRef.current) {
-      menuRef.current.open = false;
-    }
-  };
+  }, [path]);
 
   return (
-    <details
-      id="account-menu-details"
-      ref={menuRef}
-      className="account-menu"
-      open={isOpen}
-      onToggle={handleToggle}
-    >
-      <summary id="account-menu-summary" aria-label={user ? `账户菜单：${user.name}` : "账户菜单"} title="账户菜单" aria-expanded={isOpen}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <details ref={menuRef} className="account-menu" id="account-menu-details">
+      <summary id="account-menu-summary" aria-label="账户菜单" title="账户菜单">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9.5" />
           <circle cx="12" cy="9" r="3" />
           <path d="M5.7 18.5a6.8 6.8 0 0 1 12.6 0" />
         </svg>
       </summary>
-      <div id="account-menu-popover" className="account-popover" onClick={handleClose}>
+      <div className="account-popover" id="account-menu-popover" aria-busy={state === "loading"}>
+        <div className="popover-user-info">
+          <span className="popover-user-name">{user?.name || "黄毅 Dae · 个人空间"}</span>
+          <span className="popover-user-email" role="status">
+            {state === "error" ? "暂时无法读取账户，重新打开菜单可重试。" :
+              user?.email || "登录后可收藏文章、管理个人资料"}
+          </span>
+        </div>
         {user ? (
           <>
-            <div className="popover-user-info">
-              <span className="popover-user-name">{user.name}</span>
-              <span className="popover-user-email">{user.email}</span>
-            </div>
-            <Link className="popover-link" href="/account">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg>
-              个人中心
-            </Link>
-            <Link className="popover-link" href="/account/settings">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="3" />
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-              </svg>
-              账号设置
-            </Link>
+            <Link className="popover-link" href="/account" prefetch={false}>个人中心</Link>
+            <Link className="popover-link" href="/account/settings" prefetch={false}>账号设置</Link>
             <LogoutButton />
           </>
         ) : (
           <>
-            <div className="popover-user-info">
-              <span className="popover-user-name">欢迎来到 huang-yi-dae</span>
-              <span className="popover-user-email">登录后可收藏文章、管理个人资料</span>
-            </div>
-            <Link className="popover-link" href="/sign-in">
-              登录
-            </Link>
-            <Link className="menu-primary" href="/sign-up">
-              注册账号
-            </Link>
+            <Link className="popover-link" href="/sign-in" prefetch={false}>登录</Link>
+            <Link className="menu-primary" href="/sign-up" prefetch={false}>注册账号</Link>
           </>
         )}
       </div>

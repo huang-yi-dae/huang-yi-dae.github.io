@@ -1,3 +1,4 @@
+import "../../../../typography.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import FavoriteButton from "@/components/favorite-button";
@@ -24,7 +25,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <main className="article-wrap">
       <ArticleTocControls slug={slug} />
       <div className="article-top-nav">
-        <Link className="back-link" href="/writing">
+        <Link prefetch={false} className="back-link" href="/writing">
           ← 返回文章列表
         </Link>
         <FavoriteButton slug={slug} />
@@ -50,6 +51,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
             {relatedArticles.map((rel) => (
               <Link
                 key={rel.slug}
+                prefetch={false}
                 href={`/writing/${rel.slug}`}
                 className="related-card"
               >
@@ -64,4 +66,3 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     </main>
   );
 }
-

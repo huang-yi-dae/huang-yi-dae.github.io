@@ -1,8 +1,23 @@
 "use client";
-import {useEffect} from "react";
-import {initSceneEffects} from "@/lib/scene-effects.mjs";
-import {initCharacterMotion} from "@/lib/character-motion.mjs";
-export default function SceneEffects({kind}: {kind:string}) {
-  useEffect(()=>{const scene=initSceneEffects();const character=initCharacterMotion();return ()=>{character();scene();};},[kind]);
-  return null;
+
+import { useEffect, useRef } from "react";
+import { initRoom } from "@/lib/room-effects.mjs";
+
+export default function SceneEffects({ kind, html }: { kind: string; html: string }) {
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const scene = root.current?.querySelector(".scene-page");
+    if (!scene) return;
+    if (kind !== "home") return initRoom(scene);
+
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
+    import("@/lib/scene-effects.mjs").then(({ initSceneEffects }) => {
+      if (!disposed) cleanup = initSceneEffects(scene);
+    }).catch(() => {
+      // The illustration and all destination links are already server-rendered.
+    });
+    return () => { disposed = true; cleanup?.(); };
+  }, [kind, html]);
+  return <main ref={root} id="scene" className="scene-main" dangerouslySetInnerHTML={{ __html: html }} />;
 }

@@ -1,7 +1,7 @@
 // Self-contained for static HTML and Next.js. Render stars only in the sky;
 // the character artwork and all navigation stay ordinary HTML.
-export function initSceneEffects() {
-  const scene = document.querySelector(".scene-page");
+import { initCharacterMotion } from "./character-motion.mjs";
+export function initSceneEffects(scene) {
   if (!scene) return () => {};
   const routes = {"#projects":"legacyProjects","#writing":"legacyWriting","#about":"legacyAbout"};
   const redirect = () => {
@@ -19,12 +19,13 @@ export function initSceneEffects() {
   const paused=()=>reduced.matches||userPaused;
   const update=()=>{
     scene.dataset.motionPaused=String(paused());
-    if(toggle){toggle.hidden=false;toggle.disabled=reduced.matches;toggle.setAttribute("aria-pressed",String(paused()));toggle.querySelector("span:first-child").textContent=paused()?"▶":"Ⅱ";toggle.querySelector("span:last-child").textContent=reduced.matches?"已减少动效":userPaused?"动效关闭":"动效开启";}
+    if(toggle){toggle.hidden=false;toggle.disabled=reduced.matches;toggle.querySelector("span:first-child").textContent=paused()?"▶":"Ⅱ";toggle.querySelector("span:last-child").textContent=reduced.matches?"已减少动效":userPaused?"继续动效":"暂停动效";}
     if(paused()){scene.style.setProperty("--scene-x","0");scene.style.setProperty("--scene-y","0");}
     scene.dispatchEvent(new Event("scene-motion-change"));
   };
   const toggleMotion=()=>{if(reduced.matches)return;userPaused=!userPaused;try{sessionStorage.setItem("dae-motion-paused",userPaused?"1":"0");}catch{}update();};
   if(toggle){toggle.addEventListener("click",toggleMotion);reduced.addEventListener("change",update);update();clean.push(()=>{toggle.removeEventListener("click",toggleMotion);reduced.removeEventListener("change",update);});}
+  clean.push(initCharacterMotion(scene));
   const pointer = (e) => {
     if (paused() || !motion.matches) return;
     const rect = scene.getBoundingClientRect();
