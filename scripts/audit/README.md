@@ -32,3 +32,6 @@ node scripts/audit/lifecycle.mjs
 - `node scripts/audit/reading.mjs` 在两个服务测试长目录定位、历史导航、图片解码前后尺寸、表格和公式。可通过 `OUT` 指定截图目录，或通过 `ENGINE` 切换浏览器。
 - `node scripts/pre-render-math.mjs --check` 核对预编译公式与插图尺寸。编辑源文或换图后，运行 `node scripts/pre-render-math.mjs` 更新产物。
 - 运行 `node scripts/audit/accounts.mjs` 前先构建 Next，确保本机 4222 端口空闲。脚本启动仅监听本机的独立进程，清空数据库与邮件配置、使用临时密钥和内存存储，只在该进程注册一次性测试账户。测试注册、设置、收藏、退出、登录、重置和失败反馈，不保存账户、验证码或表单截图。请勿将此流程改为针对生产站点运行。
+- `node scripts/audit/journeys.mjs` 走首页键盘与触摸导航、作品说明、近况、旧地址、前进后退。关闭 JS 后独立按源文逐项核对链接、锚点、推荐文章、订阅、站点地图和 404。
+- `FULL=1 node scripts/audit/reflow.mjs` 在 11 种窗口下，以根字号 100% 和 200% 复查全部文章、公开场景和表单。未设置 `FULL` 时取两篇代表文章。
+- `node scripts/audit/contrast.mjs` 使用 Chromium 截取暂停状态下的首页和隐藏字形填充后的同一画面，比较实际字形所在位置背景与 CSS 前景的相对亮度。跳过弹层、隐藏的文本和摸头图标。结果只涵盖采样的窗口与状态。

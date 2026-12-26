@@ -166,7 +166,7 @@ body:has(.night-home) .site-footer { color: #c5d3ed; border-color: #d3e1ff30; }
   }
   .night-copy { width: 100%; padding: 0; margin-block: auto 0; }
   .night-home .scene-kicker { margin-bottom: 14px; font-size: .6875rem; }
-  .night-identity { font-size: .77rem; margin-bottom: 10px; }
+  .night-identity { color: #d1ddf4; font-size: .77rem; margin-bottom: 10px; }
   .night-home h1 { font-size: clamp(1.75rem,9vw,2.8rem); }
   .night-intro { font-size: .94rem; margin: 16px 0 12px; }
   .night-status { font-size: .75rem; }
@@ -189,9 +189,50 @@ body:has(.night-home) .site-footer { color: #c5d3ed; border-color: #d3e1ff30; }
   .night-identity { margin-bottom: 5px; }
   .night-intro { font-size: .875rem; line-height: 1.65; margin: 10px 0 8px; }
   .night-status { font-size: .72rem; }
-  .night-destinations { margin: 12px 0 2px; }
-  .night-destinations a { padding-block: 8px; }
+  .night-destinations { margin: 8px 0 0; }
+  .night-destinations a { padding-block: 6px; }
   .night-bottom { min-height: 44px; padding-top: 0; }
+}
+@media (min-width:701px) and (max-height:660px) {
+  .night-copy { padding-block: 10px 0; }
+  .night-destinations { margin: 14px 0 2px; }
+}
+@media (max-width:700px) and (min-height:701px) and (max-height:760px) {
+  .night-destinations { margin-block: 14px 2px; }
+  .night-bottom { padding-top: 0; min-height: 44px; }
+}
+/* In landscape, keep navigation in the first view and move the footer below the scene. */
+@media (min-width:568px) and (max-height:556px) {
+  body:has(.night-home) { --header-size: 52px; }
+  body:has(.night-home) .site-footer { margin-top: 0; }
+  .night-home { --bottom-space: max(6px,env(safe-area-inset-bottom)); }
+  .night-inner { display: grid; grid-template-columns: minmax(0,58%) minmax(0,1fr); padding-top: var(--header-size); }
+  .night-copy { width: 100%; padding: 6px 0 0; margin-block: auto; }
+  .night-image { inset: -10px; height: auto; background-position: 70% 22%; }
+  .night-stars { inset: 0; height: auto; }
+  .night-shade {
+    background: linear-gradient(90deg,#040a1ced 0%,#050c1f9c 44%,transparent 73%),
+                linear-gradient(0deg,#040a1af5,transparent 32%,transparent 79%,#040a1aa1);
+  }
+  .night-caption, .night-home .scene-kicker { display: none; }
+  .night-identity { font-size: .8125rem; margin-bottom: 4px; }
+  .night-home h1 { font-size: clamp(1.72rem,8.5svh,2.4rem); }
+  .night-intro { font-size: .9rem; margin: 8px 0; line-height: 1.6; }
+  .night-status { font-size: .75rem; }
+  .night-destinations { margin: 10px 0 0; }
+  .night-destinations a { padding-block: 6px; gap: 3px; }
+  .night-bottom { align-self: end; min-height: 44px; padding: 0; justify-content: flex-end; gap: 0 12px; }
+  .scene-index { font-size: .6875rem; }
+}
+@media (min-width:568px) and (max-height:356px) {
+  body:has(.night-home) { --header-size: 48px; }
+  .night-home { --bottom-space: max(2px,env(safe-area-inset-bottom)); }
+  .night-copy { padding-top: 4px; }
+  .night-intro { margin-block: 5px; }
+  .night-destinations { margin-top: 6px; }
+  .night-destinations small { display: none; }
+  .night-destinations a { min-height: 44px; align-content: center; }
+  .scene-index { display: none; }
 }
 @media (prefers-reduced-motion:reduce) {
   .night-image, .pet-head span, .pet-head[data-petting="true"] span { transform: none; }

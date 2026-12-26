@@ -1,19 +1,11 @@
 // Route, accessibility and viewport regression checks. Saves exact URLs and unedited browser screenshots.
-import { chromium, firefox, webkit } from "playwright";
+import { launch, screen, screens as views, origins as urls } from "./browser.mjs";
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
 const env = process.env, engine = env.ENGINE || "chromium", out = env.OUT || "audit-results";
-const urls = { next: env.NEXT_URL || "http://127.0.0.1:4211", static: env.PAGES_URL || "http://127.0.0.1:4210" };
-const launch = engine === "chromium" ? {
-  executablePath: env.CHROMIUM_PATH,
-  args: env.SOFTWARE_GL ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : []
-} : engine === "webkit" ? { executablePath: webkit.executablePath() } : {};
-const browser = await ({ chromium, firefox, webkit })[engine].launch({
-  ...launch, ...(env.AUDIT_PROXY ? { proxy: { server: env.AUDIT_PROXY } } : {})
-});
+const browser = await launch();
 const articles = JSON.parse(readFileSync("content/posts.json", "utf8")).map(p => p.slug);
-const views = [[1440,900],[390,844],[320,568],[768,1024],[1024,768],[1366,620],[844,390],[1280,720]];
 const scenes = ["home","projects","writing","now"];
 const accounts = ["sign-in","sign-up","reset-password","account","account/settings"];
 const results = { engine, version: browser.version(), pages: [] };
@@ -29,12 +21,8 @@ try {
     const routes = [...scenes, ...articles, ...(backup ? [] : accounts)];
     for (const [w,h] of views) {
       if (!selected(env.WIDTHS, w)) continue;
-      const primary = [1440,390,320].includes(w), touch = w < 430 || w === 844;
-      const page = await browser.newPage({
-        viewport: { width: w, height: h }, locale: "zh-CN", deviceScaleFactor: 1, hasTouch: touch,
-        ...(engine === "firefox" ? {} : { isMobile: touch }),
-        ignoreHTTPSErrors: !!env.AUDIT_PROXY
-      });
+      const primary = [1440,390,320].includes(w);
+      const page = await browser.newPage(screen(w,h));
       page.setDefaultTimeout(root.startsWith("https") ? 30000 : 8500);
       let r;
       page.on("pageerror", error => r.errors.push(error.message.slice(0, 220)));

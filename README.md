@@ -1,46 +1,40 @@
-# huang-yi-dae.github.io
+# 黄毅（Dae）· 个人站
 
-Dae（黄毅）的个人作品集与写作站采用两套彼此独立的部署：GitHub Pages 保留静态兜底站，Vercel 承载需要服务器和数据库的账户功能。
+[主站](https://baobaodae.dpdns.org/) 和 [GitHub Pages 备份](https://huang-yi-dae.github.io/) 共用内容、插画和交互。主站还提供登录、注册、个人资料和文章收藏。
 
-| 站点 | 用途 | 构建入口 |
+| 目标 | 根目录构建命令 | 输出 |
 | --- | --- | --- |
-| GitHub Pages | 静态主页和文章兜底 | 仓库根目录的 `npm run build`，输出到 `dist/` |
-| Vercel | 登录、注册、个人资料和文章收藏 | `vercel-app/` 中的 Next.js 应用 |
+| GitHub Pages | `npm run build:static` | `dist/` 由 GitHub Actions 发布，仅需 Node |
+| Vercel | `npm run build` | `vercel-app/` 中的 Next.js 应用 |
 
-生产动态站使用 [baobaodae.dpdns.org](https://baobaodae.dpdns.org)。
+## 编辑内容
 
-## 内容结构
-
-| 文件 | 用途 |
-| --- | --- |
-| `content/projects.json` | 「作品」列表的数据源：名称、一句话说明、细节、仓库与（可选）在线演示地址、是否出现在首页工作台、`desk` 标记控制便签位置 |
-| `content/about.json` | 「我如何做事」区块的正文：自我介绍、正在做的事、技术栈、联系方式 |
-| `content/writing/` | 文章 Markdown，复制 `_template.md` 并填写标题、日期和分类即可 |
-
-`content/projects.json` 与 `content/about.json` 同时被静态构建（`scripts/build.mjs`）和 Vercel 应用（`vercel-app/app/page.tsx`）读取，改一处即可两站同步。仓库没有部署在线演示的条目不填 `live`，页面会显示「暂无在线演示」而不是空链接。
+- `content/projects.json` 保存作品名称、介绍、说明、仓库和可选的体验地址。缺少演示地址时，页面提供源码和说明文档。
+- `content/about.json` 提供近况与联系信息。公开内容以 `vercel-app/lib/scene-pages.mjs` 和 [设计约定](DESIGN.md) 为准。
+- 文章使用 `content/writing/<slug>.md`。从 `_template.md` 开始，在 `content/posts.json` 登记相同的 slug、标题、日期、语言和分类。保留已发布的路径与标题锚点。
+- 插图保存到 `vercel-app/public/article-assets/`。更新公式或插图后运行 `node scripts/pre-render-math.mjs`，提交 `content/math-rendered.json` 和 `content/figure-sizes.json` 中的对应变动。正文、目录与公式在构建时生成。
 
 ## 本地运行
 
-静态站：
+从仓库根目录运行，建议使用 Node 24，静态发布工作流使用 Node 22。
 
-```powershell
-npm install
-npm run build
+```sh
+npm run build:static
+node scripts/audit/serve.mjs dist 4210
 ```
 
-生成结果位于 `dist/`。新文章放在 `content/writing/`；复制 `_template.md` 并填写标题、日期和分类即可。
+在浏览器中打开 [静态预览](http://127.0.0.1:4210/)。开发主站前，请先阅读 [运维手册](docs/operations.md)。如需本地账户配置，从根目录 `.env.example` 创建不纳入版本控制的 `vercel-app/.env.local`。不要提交密钥。缺少数据库时使用进程内模拟数据，邮件模拟只适用于隔离的本地测试。
 
-动态站：
-
-```powershell
-Set-Location vercel-app
-npm install
-Copy-Item .env.example .env.local
-npm test
+```sh
+npm install --no-package-lock
+node scripts/pre-render-math.mjs --check
+npm run lint
+npm test --workspace=vercel-app
+npm run build
 npm run dev
 ```
 
-在填写 `.env.local` 前先阅读 [运维手册](docs/operations.md)。真实密钥只能保存在 Neon、Vercel 或本机未追踪的 `.env.local`，不能提交到仓库或发送到聊天中。
+浏览器回归基于生产构建，安装与运行方法见 [测试脚本说明](scripts/audit/README.md)。进度和验收条件见 [迭代检查点](docs/qa/CHECKPOINT.md)。
 
 ## 文档
 

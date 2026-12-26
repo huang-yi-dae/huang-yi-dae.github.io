@@ -1,12 +1,8 @@
 import { strict as assert } from "node:assert";
 import { readFileSync, mkdirSync } from "node:fs";
-import { chromium, firefox, webkit } from "playwright";
+import { ENGINE, OUT, origins, launch, screen } from "./browser.mjs";
 
-const { ENGINE = "chromium", OUT, NEXT_URL, PAGES_URL, CHROMIUM_PATH, SOFTWARE_GL } = process.env;
-const browser = await ({ chromium, firefox, webkit })[ENGINE].launch(ENGINE === "chromium" ? {
-  executablePath: CHROMIUM_PATH,
-  args: SOFTWARE_GL ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : []
-} : ENGINE === "webkit" ? { executablePath: webkit.executablePath() } : {});
+const browser = await launch();
 const posts = JSON.parse(readFileSync("content/posts.json", "utf8"));
 const sizes = JSON.parse(readFileSync("content/figure-sizes.json", "utf8"));
 if (OUT) mkdirSync(OUT, { recursive: true });
@@ -14,10 +10,7 @@ if (OUT) mkdirSync(OUT, { recursive: true });
 async function walk(root, backup, width) {
   const compact = width < 1080;
   const name = (backup ? "static-" : "next-") + width;
-  const page = await browser.newPage({
-    viewport: { width, height: compact ? 844 : 900 }, hasTouch: compact, locale: "zh-CN",
-    ...(ENGINE !== "firefox" ? { isMobile: compact } : {})
-  });
+  const page = await browser.newPage(screen(width, compact ? 844 : 900));
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   page.on("response", r => { if (r.status() >= 400) errors.push([r.status(),r.url()]); });
@@ -118,6 +111,8 @@ async function walk(root, backup, width) {
     assert.ok(before.every(h => h > 10));
     for (const image of await pictures.all()) {
       await image.scrollIntoViewIfNeeded();
+      // Firefox may queue the first lazy request after the scroll, before decode() is legal.
+      await page.waitForFunction(img => img.complete && img.naturalWidth > 0, await image.elementHandle());
       const [path,w,h] = await image.evaluate(async img => {
         await img.decode();
         return [new URL(img.src).pathname, img.naturalWidth, img.naturalHeight];
@@ -125,7 +120,8 @@ async function walk(root, backup, width) {
       assert.deepEqual(sizes[path], { width: w, height: h });
     }
     const after = await pictures.evaluateAll(items => items.map(img => img.getBoundingClientRect().height));
-    assert.deepEqual(after, before);
+    // Gecko's subpixel coordinates may round differently far down the document.
+    assert.ok(after.every((height, i) => Math.abs(height - before[i]) < .05), "Figure height changed");
     await snap("figure");
 
     await page.goto(url("lagrange-duality"));
@@ -145,7 +141,7 @@ async function walk(root, backup, width) {
 }
 
 try {
-  for (const [i, url] of [NEXT_URL || "http://127.0.0.1:4211", PAGES_URL || "http://127.0.0.1:4210"].entries()) {
-    for (const width of [1440,390]) await walk(url, !!i, width);
+  for (const [stack, url] of Object.entries(origins)) {
+    for (const width of [1440,390]) await walk(url, stack === "static", width);
   }
 } finally { await browser.close(); }

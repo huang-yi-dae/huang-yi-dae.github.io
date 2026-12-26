@@ -38,7 +38,7 @@
 .article-content h4 { font-size: 1.0625rem; margin-top: 1.65rem; }
 .article-content :is(h2,h3,h4,h5) + :is(h3,h4,h5,h6) { margin-top: 1rem; }
 .article-content #article-start, .article-content [id^="section-"] { scroll-margin-top: min(4rem, 14svh); }
-.article-content :is(ul,ol) { margin: .5rem 0 1.25rem; padding-inline-start: 1.4em; }
+.article-content :is(ul,ol) { margin: .5rem 0 1.25rem; padding-inline-start: min(1.4em,36px); }
 .article-content li { margin: .35rem 0; }
 .article-content strong { font-weight: 650; }
 .article-content hr { margin: 2rem 0; border: 0; border-top: 1px solid var(--line); }

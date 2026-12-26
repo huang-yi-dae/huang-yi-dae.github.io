@@ -29,15 +29,15 @@
 
 | 路径 | 访问方式 | 作用 |
 | --- | --- | --- |
-| `/`、`/writing`、`/writing/[slug]` | 公开 | 动态站主页、文章列表和文章详情 |
+| `/`、`/projects`、`/writing`、`/now`、`/writing/[slug]` | 公开 | 夜景首页、作品、文章列表、近况与完整正文 |
 | `/sign-in`、`/sign-up`、`/reset-password` | 公开 | 邮箱密码登录、验证码注册、密码重置和个人资料首次填写 |
-| `/account` | 需要会话 | 编辑自己的资料、查看自己的收藏 |
+| `/account`、`/account/settings` | 需要会话 | 查看自己的收藏、编辑自己的资料 |
 | `/api/auth/login`、`register`、`send-code`、`reset-password`、`logout`、`me` | 应用认证 API | 自管认证入口 |
 | `/api/profile` | 需要会话 | 更新当前用户资料 |
-| `/api/articles/[slug]/favorite` | 需要会话 | 切换当前用户对指定文章的收藏 |
+| `/api/articles/[slug]/favorite` | 访客 GET 返回未登录，POST 需要会话 | 查询或切换本人的文章收藏 |
 
 收藏控件只在 `/writing/[slug]` 的文章详情页出现。未登录请求受保护的页面会被重定向至登录页，受保护 API 返回 `401`。
 
 ## 当前内容范围
 
-GitHub Pages 的文章正文由 `content/writing/` 构建。动态站目前提供相同文章标识的详情入口和收藏锚点，但尚未复用完整 Markdown 正文；在将两端文章渲染统一前，它只展示站内的简短说明。这是第一版需要继续完成的内容同步工作，不影响账户和收藏数据的隔离。
+两端都读取 `content/posts.json` 与 `content/writing/`，通过 `vercel-app/lib/markdown.mjs` 输出完整正文。Next 预生成公开文章，收藏状态单独请求且不可共享缓存。静态站的正文链接保留 `.html`，账户功能指向主站。公式和图片尺寸在发布前生成，静态构建无需安装 npm 包。详见 [本地运行说明](../README.md)。
