@@ -1,5 +1,6 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { initArticleToc } from "../vercel-app/lib/article-toc.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content", "writing");
@@ -185,7 +186,7 @@ function shell({ title, description, body, article = false, path: pagePath = "/"
   <header class="site-header"><a class="wordmark" href="${article ? "../" : "./"}">黄毅 Dae</a><nav><a href="${article ? "../#projects" : "#projects"}">Projects</a><a href="${article ? "../#writing" : "#writing"}">Writing</a><a href="${article ? "../#about" : "#about"}">Now</a></nav></header>
   ${body}
   <footer class="site-footer"><a href="mailto:${about.contactEmail}">${about.contactEmail}</a><a href="https://github.com/huang-yi-dae">GitHub</a><a href="${SITE}/rss.xml">RSS</a><a href="https://afdian.com/a/baobaodae">数字工具包 · 爱发电</a></footer>
-  ${article ? '<script>document.addEventListener("click",function(event){const link=event.target instanceof Element&&event.target.closest(".toc-compact a");if(link&&link.getAttribute("href")?.startsWith("#"))link.closest("details").open=false;});</script>' : ""}
+  ${article ? '<script>(' + initArticleToc.toString() + ')();</script>' : ""}
 </body>
 </html>`;
 }

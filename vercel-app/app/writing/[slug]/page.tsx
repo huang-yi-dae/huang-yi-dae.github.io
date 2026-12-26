@@ -22,7 +22,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   return (
     <main className="article-wrap">
-      <ArticleTocControls />
+      <ArticleTocControls slug={slug} />
       <div className="article-top-nav">
         <Link className="back-link" href="/#writing">
           ← 返回文章列表

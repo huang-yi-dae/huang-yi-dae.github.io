@@ -244,3 +244,10 @@ a{-webkit-tap-highlight-color:rgba(212,92,44,.15)}
 
 /* The reading pane must not establish a transformed containing block for its fixed directory. */
 .article-wrap { animation:none !important; transform:none !important; will-change:auto; }
+
+/* Reading position: the current section stays visible in either directory. */
+.article-content .article-toc a[aria-current="location"],
+.article-content .article-toc .toc-level-2 > a[aria-current="location"] {
+  color:#8b451c; background:#f6e6c9; font-weight:700;
+  box-shadow:inset 3px 0 #be773f;
+}
