@@ -16,12 +16,14 @@ const sceneMeta = {
 export function renderScene(kind, {projects,posts,about,updated,links}) {
   const page = (key) => escape(links[key]);
   if(kind==="home") return `<section class="scene-page night-home" data-scene="night" data-legacy-projects="${page("projects")}" data-legacy-writing="${page("writing")}" data-legacy-about="${page("now")}">
-    <div class="night-image" aria-hidden="true"></div><div class="night-shade" aria-hidden="true"></div><canvas class="night-stars" aria-hidden="true"></canvas>
+    <div class="night-image" aria-hidden="true"><canvas class="character-motion" aria-hidden="true"></canvas></div><div class="night-shade" aria-hidden="true"></div><canvas class="night-stars" aria-hidden="true"></canvas>
     <div class="night-inner"><div class="night-copy"><p class="scene-kicker"><span></span> DAE · PERSONAL SPACE</p><p class="night-identity">黄毅（Dae） · 中国矿业大学 大三 · Agent infra</p><h1>一些还在<br>变成现实的想法。</h1><p class="night-intro">我把学习、思考与行动里容易断掉的那一步，<br class="desktop-break">做成能亲手体验的 AI 系统。</p>
     <p class="night-status"><span></span> 2027 春 / 夏实习求职中 · 上海 / 杭州 / 苏州</p>
     <nav class="night-destinations" aria-label="探索个人空间"><a href="${page("projects")}"><small>01 / BUILD</small><strong>作品 <i>↗</i></strong></a><a href="${page("writing")}"><small>02 / THINK</small><strong>思考与笔记 <i>↗</i></strong></a><a href="${page("now")}"><small>03 / NOW</small><strong>正在做的事 <i>↗</i></strong></a></nav>
     <div class="night-contact">${external(projects.find(p=>p.slug==="gradus")?.live,"体验 Gradus")}<a href="mailto:${escape(about.contactEmail)}">发邮件 ↗</a></div></div>
     <div class="night-caption" aria-hidden="true"><span class="caption-star">✧</span><span>FIELD NOTES<br><small>夜色里的片刻</small></span></div></div>
+    <button class="pet-head" type="button" aria-label="轻轻摸摸她的头" hidden><span aria-hidden="true">✧</span></button><span class="pet-feedback sr-only" role="status" aria-live="polite"></span>
+    <button class="night-motion-toggle" type="button" aria-label="关闭首页动效" aria-pressed="false" hidden><span aria-hidden="true">Ⅱ</span><span>动效开启</span></button>
     <div class="scene-index" aria-hidden="true"><span>00</span> / 03 <i></i> ${escape(updated)}</div>
     </section>`;
   const [n,en,title,description] = sceneMeta[kind];

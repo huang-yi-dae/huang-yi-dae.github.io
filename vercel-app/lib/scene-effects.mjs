@@ -13,8 +13,20 @@ export function initSceneEffects() {
   const clean = [];
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const motion = window.matchMedia("(pointer: fine)");
+  const toggle=scene.querySelector(".night-motion-toggle");
+  let userPaused=false;
+  try{userPaused=sessionStorage.getItem("dae-motion-paused")==="1";}catch{}
+  const paused=()=>reduced.matches||userPaused;
+  const update=()=>{
+    scene.dataset.motionPaused=String(paused());
+    if(toggle){toggle.hidden=false;toggle.disabled=reduced.matches;toggle.setAttribute("aria-pressed",String(paused()));toggle.querySelector("span:first-child").textContent=paused()?"▶":"Ⅱ";toggle.querySelector("span:last-child").textContent=reduced.matches?"已减少动效":userPaused?"动效关闭":"动效开启";}
+    if(paused()){scene.style.setProperty("--scene-x","0");scene.style.setProperty("--scene-y","0");}
+    scene.dispatchEvent(new Event("scene-motion-change"));
+  };
+  const toggleMotion=()=>{if(reduced.matches)return;userPaused=!userPaused;try{sessionStorage.setItem("dae-motion-paused",userPaused?"1":"0");}catch{}update();};
+  if(toggle){toggle.addEventListener("click",toggleMotion);reduced.addEventListener("change",update);update();clean.push(()=>{toggle.removeEventListener("click",toggleMotion);reduced.removeEventListener("change",update);});}
   const pointer = (e) => {
-    if (reduced.matches || !motion.matches) return;
+    if (paused() || !motion.matches) return;
     const rect = scene.getBoundingClientRect();
     scene.style.setProperty("--scene-x",((e.clientX-rect.left)/rect.width-.5).toFixed(3));
     scene.style.setProperty("--scene-y",((e.clientY-rect.top)/rect.height-.5).toFixed(3));
@@ -24,7 +36,7 @@ export function initSceneEffects() {
   scene.addEventListener("pointerleave", reset);
   clean.push(()=>{scene.removeEventListener("pointermove",pointer);scene.removeEventListener("pointerleave",reset);window.removeEventListener("hashchange",redirect);});
   const canvas = scene.querySelector(".night-stars");
-  if (!canvas || reduced.matches) return () => clean.forEach(fn=>fn());
+  if (!canvas) return () => clean.forEach(fn=>fn());
   let gl;
   try {gl = canvas.getContext("webgl",{alpha:true,antialias:false,premultipliedAlpha:false,powerPreference:"low-power"});} catch {return ()=>clean.forEach(fn=>fn());}
   if(!gl)return ()=>clean.forEach(fn=>fn());
@@ -61,13 +73,13 @@ export function initSceneEffects() {
   const res=gl.getUniformLocation(program,"res"),time=gl.getUniformLocation(program,"time");
   let raf=0,last=0,start=performance.now(),visible=true,disposed=false;
   function resize(){const rect=canvas.getBoundingClientRect();const scale=Math.min(1,900/Math.max(1,rect.width));canvas.width=Math.max(1,Math.round(rect.width*scale));canvas.height=Math.max(1,Math.round(rect.height*scale));gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(res,canvas.width,canvas.height);}
-  function tick(now){raf=0;if(disposed||!visible||document.hidden||reduced.matches||gl.isContextLost())return;if(now-last>=32){last=now;gl.uniform1f(time,(now-start)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}raf=requestAnimationFrame(tick);}
-  function sync(){if(disposed)return;if(!visible||document.hidden||reduced.matches||gl.isContextLost()){if(raf)cancelAnimationFrame(raf);raf=0;if(reduced.matches)canvas.style.visibility="hidden";}else {canvas.style.visibility="";if(!raf)raf=requestAnimationFrame(tick);}}
+  function tick(now){raf=0;if(disposed||!visible||document.hidden||paused()||gl.isContextLost())return;if(now-last>=32){last=now;gl.uniform1f(time,(now-start)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}raf=requestAnimationFrame(tick);}
+  function sync(){if(disposed)return;if(!visible||document.hidden||paused()||gl.isContextLost()){if(raf)cancelAnimationFrame(raf);raf=0;canvas.style.visibility="hidden";}else {canvas.style.visibility="";if(!raf)raf=requestAnimationFrame(tick);}}
   const observer=new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);sync();});
   observer.observe(scene);
   const ro=new ResizeObserver(resize);ro.observe(canvas);resize();
-  document.addEventListener("visibilitychange",sync);reduced.addEventListener("change",sync);
+  document.addEventListener("visibilitychange",sync);reduced.addEventListener("change",sync);scene.addEventListener("scene-motion-change",sync);
   canvas.addEventListener("webglcontextlost",sync);
   canvas.dataset.webgl="active";sync();
-  return ()=>{disposed=true;if(raf)cancelAnimationFrame(raf);observer.disconnect();ro.disconnect();document.removeEventListener("visibilitychange",sync);reduced.removeEventListener("change",sync);canvas.removeEventListener("webglcontextlost",sync);gl.deleteBuffer(buffer);shaders.forEach(s=>gl.deleteShader(s));gl.deleteProgram(program);delete canvas.dataset.webgl;clean.forEach(fn=>fn());};
+  return ()=>{disposed=true;if(raf)cancelAnimationFrame(raf);observer.disconnect();ro.disconnect();document.removeEventListener("visibilitychange",sync);reduced.removeEventListener("change",sync);scene.removeEventListener("scene-motion-change",sync);canvas.removeEventListener("webglcontextlost",sync);gl.deleteBuffer(buffer);shaders.forEach(s=>gl.deleteShader(s));gl.deleteProgram(program);delete canvas.dataset.webgl;clean.forEach(fn=>fn());};
 }

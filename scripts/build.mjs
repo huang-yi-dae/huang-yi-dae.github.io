@@ -3,6 +3,7 @@ import path from "node:path";
 import { initArticleToc } from "../vercel-app/lib/article-toc.mjs";
 import { renderScene } from "../vercel-app/lib/scene-pages.mjs";
 import { initSceneEffects } from "../vercel-app/lib/scene-effects.mjs";
+import { initCharacterMotion } from "../vercel-app/lib/character-motion.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content", "writing");
@@ -190,7 +191,7 @@ function shell({ title, description, body, article = false, scene = false, path:
   <header class="site-header"><a class="wordmark" href="${base}">黄毅 Dae</a><nav><a href="${base}projects/"${active("projects")}>Projects</a><a href="${base}writing/"${active("writing")}>Writing</a><a href="${base}now/"${active("now")}>Now</a></nav></header>
   ${body}
   <footer class="site-footer"><a href="mailto:${about.contactEmail}">${about.contactEmail}</a><a href="https://github.com/huang-yi-dae">GitHub</a><a href="${SITE}/rss.xml">RSS</a><a href="https://afdian.com/a/baobaodae">数字工具包 · 爱发电</a></footer>
-  ${article ? '<script>(' + initArticleToc.toString() + ')();</script>' : scene ? '<script>(' + initSceneEffects.toString() + ')();</script>' : ""}
+  ${article ? '<script>(' + initArticleToc.toString() + ')();</script>' : scene ? '<script>(' + initSceneEffects.toString() + ')();(' + initCharacterMotion.toString() + ')();</script>' : ""}
 </body>
 </html>`;
 }
