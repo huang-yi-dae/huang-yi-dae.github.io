@@ -1,89 +1,102 @@
-// Both the static and Next.js article renderers use this controller.
-export function initArticleToc() {
-  const toc = document.querySelector(".article-content .article-toc");
+// Self-contained for both Next and the dependency-free Pages build.
+export function initArticleToc(root, bindDisclosure) {
+  const content = root.querySelector(".article-content");
+  const toc = content?.querySelector(".article-toc");
   if (!toc) return () => {};
-  const desktop = toc.querySelector(".toc-desktop");
-  const compact = toc.querySelector(".toc-compact");
-  const links = Array.from(toc.querySelectorAll("a[href^='#']"));
-  const sections = Array.from(desktop.querySelectorAll("a[href^='#']"))
-    .map((link) => document.getElementById(link.hash.slice(1)))
-    .filter(Boolean);
-  if (!sections.length) return () => {};
+  const desktop = toc.querySelector(".toc-desktop"), compact = toc.querySelector(".toc-compact");
+  const large = [...desktop.querySelectorAll("a")], small = [...compact.querySelectorAll("a")];
+  const sections = large.map(link => content.querySelector(link.hash));
+  if (!sections.length || sections.some(section => !section)) return () => {};
+  const unbind = bindDisclosure(compact);
+  const preview = compact.querySelector(".toc-current");
+  const labels = small.map(link => {
+    const label = link.cloneNode(true);
+    label.querySelectorAll("annotation").forEach(el => el.remove());
+    return label.textContent;
+  });
+  const scrollAreas = [...content.querySelectorAll(":scope > pre, .article-table, .article-math")];
+  const list = desktop.querySelector("ul"), panel = compact.querySelector("nav");
+  let tops = [], line = 0, maxScroll = 0, active = -1;
+  let frame = 0, dirty = true, disposed = false, revealOnOpen = false;
 
-  // Keep the selected item visible without moving the article viewport.
+  function measure() {
+    const margin = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0;
+    line = Math.min(innerHeight - 16, margin + 12);
+    maxScroll = document.documentElement.scrollHeight - innerHeight;
+    tops = sections.map(section => section.getBoundingClientRect().top + scrollY);
+    // The initial markup permits keyboard scrolling even without JavaScript.
+    const overflowing = scrollAreas.map(area => area.scrollWidth > area.clientWidth + 1);
+    scrollAreas.forEach((area, i) => {
+      if (overflowing[i]) area.setAttribute("tabindex", "0");
+      else area.removeAttribute("tabindex");
+    });
+  }
+  function current() {
+    if (maxScroll > 2 && maxScroll - scrollY <= 2) return tops.length - 1;
+    const threshold = scrollY + line;
+    let low = 0, high = tops.length;
+    while (low < high) {
+      const mid = (low + high) >>> 1;
+      if (tops[mid] <= threshold) low = mid + 1;
+      else high = mid;
+    }
+    return Math.max(0, low - 1);
+  }
+  // Keep the directory in view without ever scrolling the article on the reader's behalf.
   function reveal(link, scroller) {
-    if (!link || !scroller || !scroller.clientHeight) return;
-    const outer = scroller.getBoundingClientRect();
-    const item = link.getBoundingClientRect();
+    if (!link || !scroller.clientHeight) return;
+    const outer = scroller.getBoundingClientRect(), item = link.getBoundingClientRect();
     if (item.top < outer.top + 8) scroller.scrollTop += item.top - outer.top - 8;
     else if (item.bottom > outer.bottom - 8) scroller.scrollTop += item.bottom - outer.bottom + 8;
   }
-
-  let current = "";
-  let frame = 0;
-  function update(forceReveal = false) {
-    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    const margin = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) || 0;
-    const line = Math.min(window.innerHeight - 16, padding + margin + 12);
-    let active = sections[0];
-    for (const section of sections) {
-      if (section.getBoundingClientRect().top <= line) active = section;
-      else break;
+  function update() {
+    frame = 0;
+    if (dirty) measure();
+    const next = current();
+    if (next === active && !dirty && !revealOnOpen) return;
+    if (active !== next) {
+      for (const links of [large, small]) {
+        links[active]?.removeAttribute("aria-current");
+        links[next].setAttribute("aria-current", "location");
+      }
+      active = next;
+      preview.textContent = labels[active];
     }
-    // A short final section may be unable to reach the reading line.
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    if (maxScroll > 2 && maxScroll - window.scrollY <= 2) {
-      active = sections[sections.length - 1];
-    }
-    const hash = "#" + active.id;
-    if (hash === current && !forceReveal) return;
-    current = hash;
-    for (const link of links) {
-      if (link.hash === hash) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    }
-    reveal(desktop.querySelector("[aria-current='location']"), desktop.querySelector("ul"));
-    if (compact.open) {
-      reveal(compact.querySelector("[aria-current='location']"), compact.querySelector("nav"));
-    }
+    reveal(large[active], list);
+    if (compact.open) reveal(small[active], panel);
+    dirty = revealOnOpen = false;
   }
-
   function schedule() {
-    if (frame) return;
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      update();
-    });
+    if (!disposed && !frame) frame = requestAnimationFrame(update);
   }
-  function resize() { update(true); }
-  function onToggle() { if (compact.open) update(true); }
-  function onClick(event) {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const link = target.closest(".toc-compact a[href^='#']");
-    if (link) compact.open = false;
+  function resize() { dirty = true; schedule(); }
+  function toggle() {
+    if (compact.open) { revealOnOpen = true; schedule(); }
+  }
+  function click(event) {
+    if (!event.target.closest("a") || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    compact.open = false;
     schedule();
   }
-
-  window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", resize);
-  window.addEventListener("hashchange", schedule);
-  window.addEventListener("load", schedule);
-  toc.addEventListener("click", onClick);
-  compact.addEventListener("toggle", onToggle);
-  // Images and fonts can shift headings after the initial render.
-  const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
-  observer?.observe(toc.closest(".article-content"));
-  update(true);
-  schedule();
+  const events = new AbortController();
+  const opts = { passive: true, signal: events.signal };
+  window.addEventListener("scroll", schedule, opts);
+  window.addEventListener("hashchange", schedule, opts);
+  window.addEventListener("resize", resize, opts);
+  window.addEventListener("pageshow", resize, opts);
+  content.addEventListener("load", resize, { ...opts, capture: true });
+  compact.addEventListener("toggle", toggle, opts);
+  compact.addEventListener("click", click, opts);
+  const observer = window.ResizeObserver && new ResizeObserver(resize);
+  observer?.observe(content);
+  observer?.observe(document.body);
+  document.fonts?.ready.then(resize);
+  update();
   return () => {
-    cancelAnimationFrame(frame);
+    disposed = true;
+    events.abort();
+    unbind();
     observer?.disconnect();
-    window.removeEventListener("scroll", schedule);
-    window.removeEventListener("resize", resize);
-    window.removeEventListener("hashchange", schedule);
-    window.removeEventListener("load", schedule);
-    toc.removeEventListener("click", onClick);
-    compact.removeEventListener("toggle", onToggle);
+    cancelAnimationFrame(frame);
   };
 }

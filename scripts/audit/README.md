@@ -28,3 +28,6 @@ node scripts/audit/lifecycle.mjs
 - 绘制测试单独进行，不叠加网络或 CPU 限速。暖机 600 ms 后连续 4 秒统计 WebGL drawArrays 提交及其间隔，另测暂停 750 ms 新增调用数。画布面积是各缓冲区宽高乘积之和，不能换算成耗电量或真实 GPU 吞吐。
 
 - `lifecycle.mjs` 对两个本地服务各执行 8 组交互与降级检查，包括触屏模拟、键盘、切换减少动效、刷新后记住暂停、模拟页面离开和返回、移出视口、丢失与恢复上下文、图片缺失和无脚本导航。需要支持 WebGL 的 Chromium。没有上下文丢失扩展时会报告跳过。
+- `OUT=audit-results node scripts/audit/matrix.mjs` 检查全站路由、窄屏、页面异常和可访问性，默认保存截图。可选 `ENGINE=firefox` 或 `ENGINE=webkit`（需安装对应浏览器），`WIDTHS=1440,390,320`、`PAGES=home,writing,now,projects` 筛选范围，`FULL=1` 对全部宽度跑全量路由，`AXE=0`、`SHOTS=0` 分别关闭扫描与截图。
+- `node scripts/audit/reading.mjs` 在两个服务测试长目录定位、历史导航、图片解码前后尺寸、表格和公式。可通过 `OUT` 指定截图目录，或通过 `ENGINE` 切换浏览器。
+- `node scripts/pre-render-math.mjs --check` 核对预编译公式与插图尺寸。编辑源文或换图后，运行 `node scripts/pre-render-math.mjs` 更新产物。

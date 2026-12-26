@@ -65,3 +65,26 @@ describe("technical article publishing", () => {
     expect(markdownToHtml('```md\n![x](/article-assets/x.png)\n```')).not.toContain("<img");
   });
 });
+
+describe("shared reading layout", () => {
+  it("matches source dimensions for lazy figures", () => {
+    const html = getArticle("step-5-preview-indexer")!.contentHtml;
+    expect(html.match(/<img [^>]+width="\d+" height="\d+" loading="lazy"/g)).toHaveLength(10);
+    expect(html).toContain('width="1620" height="990"');
+  });
+  it("renders English display and inline equations while retaining the source TeX", () => {
+    const html = getArticle("lagrange-duality")!.contentHtml;
+    expect(html.match(/<math[ >]/g)!.length).toBeGreaterThan(65);
+    expect(html).toContain("\\nabla f(w^\\*)");
+    expect(html).not.toContain("$$");
+    expect(html).not.toContain("katex-error");
+  });
+  it("ends lists before paragraphs and does not interpret inline code as formatting", () => {
+    const html = markdownToHtml("- one\n- two\nparagraph `x*y*z`\n\n---");
+    expect(html).toContain("</li></ul><p>paragraph <code>x*y*z</code></p><hr>");
+  });
+  it("rejects unknown slugs and excludes the draft template", () => {
+    expect(getArticle("_template")).toBeNull();
+    expect(getArticle("no-such-post")).toBeNull();
+  });
+});

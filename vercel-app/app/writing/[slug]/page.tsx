@@ -6,11 +6,17 @@ import ArticleTocControls from "@/components/article-toc-controls";
 import type { Metadata } from "next";
 import { getArticle, getRelatedArticles } from "@/lib/articles";
 import posts from "../../../../content/posts.json";
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return posts.map(({ slug }) => ({ slug }));
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = posts.find((p) => p.slug === slug);
   if (!post) return {};
-  return { title: post.title, alternates: { canonical: `/writing/${slug}` }, openGraph: { type: "article", publishedTime: post.date, title: post.title } };
+  return { title: post.title, alternates: { canonical: `/writing/${slug}` }, openGraph: { type: "article", url: `/writing/${slug}`, publishedTime: post.date, title: post.title } };
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -32,13 +38,13 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       </div>
       <article className="article">
         <p className="eyebrow">
-          {article.category}
+          <span data-category={article.category}>{article.category}</span>
           {article.date ? ` · ${article.date}` : ""}
         </p>
-        <h1 lang={posts.find((p) => p.slug === slug && "lang" in p)?.lang}>{article.title}</h1>
+        <h1 lang={article.lang}>{article.title}</h1>
         <div
           className="article-content"
-          lang={posts.find((p) => p.slug === slug && "lang" in p)?.lang || "zh-CN"}
+          lang={article.lang}
           dangerouslySetInnerHTML={{ __html: article.contentHtml }}
         />
       </article>

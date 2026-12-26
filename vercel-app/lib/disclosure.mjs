@@ -22,9 +22,12 @@ export function bindDisclosure(details) {
     document.addEventListener("focusin", outside);
     document.addEventListener("keydown", escape);
   }
+  // Native toggle events are queued. Escape may arrive before the document listener is attached.
+  details.addEventListener("keydown", escape);
   details.addEventListener("toggle", sync);
   sync();
   return () => {
+    details.removeEventListener("keydown", escape);
     details.removeEventListener("toggle", sync);
     remove();
   };
