@@ -1,6 +1,7 @@
-import { Suspense } from "react";
-import SignInForm from "@/components/sign-in-form";
+import AuthForm from "@/components/sign-in-form";
+
+export const metadata = { title: "登录", robots: { index: false } };
 
 export default function SignInPage() {
-  return <Suspense fallback={<main className="shell">正在加载登录页…</main>}><SignInForm /></Suspense>;
+  return <AuthForm mode="login" />;
 }

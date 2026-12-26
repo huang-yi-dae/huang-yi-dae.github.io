@@ -31,3 +31,4 @@ node scripts/audit/lifecycle.mjs
 - `OUT=audit-results node scripts/audit/matrix.mjs` 检查全站路由、窄屏、页面异常和可访问性，默认保存截图。可选 `ENGINE=firefox` 或 `ENGINE=webkit`（需安装对应浏览器），`WIDTHS=1440,390,320`、`PAGES=home,writing,now,projects` 筛选范围，`FULL=1` 对全部宽度跑全量路由，`AXE=0`、`SHOTS=0` 分别关闭扫描与截图。
 - `node scripts/audit/reading.mjs` 在两个服务测试长目录定位、历史导航、图片解码前后尺寸、表格和公式。可通过 `OUT` 指定截图目录，或通过 `ENGINE` 切换浏览器。
 - `node scripts/pre-render-math.mjs --check` 核对预编译公式与插图尺寸。编辑源文或换图后，运行 `node scripts/pre-render-math.mjs` 更新产物。
+- 运行 `node scripts/audit/accounts.mjs` 前先构建 Next，确保本机 4222 端口空闲。脚本启动仅监听本机的独立进程，清空数据库与邮件配置、使用临时密钥和内存存储，只在该进程注册一次性测试账户。测试注册、设置、收藏、退出、登录、重置和失败反馈，不保存账户、验证码或表单截图。请勿将此流程改为针对生产站点运行。

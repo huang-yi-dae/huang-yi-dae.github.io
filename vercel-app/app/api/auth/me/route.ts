@@ -5,6 +5,6 @@ export const runtime = "nodejs";
 
 export async function GET() {
   const id = await currentUserId();
-  if (!id) return Response.json({ user: null });
-  return Response.json({ user: await authRepository.findById(id) });
+  const user = id ? await authRepository.findById(id) : null;
+  return Response.json({ user }, { headers: { "Cache-Control": "private, no-store" } });
 }
