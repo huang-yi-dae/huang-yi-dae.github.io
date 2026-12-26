@@ -18,6 +18,7 @@ npx --prefix scripts/audit playwright install chromium
 RESULTS=measurements.json node scripts/audit/measure.mjs
 node scripts/audit/csv.mjs measurements.json > results.csv
 RESULTS=motion.json node scripts/audit/motion.mjs
+node scripts/audit/lifecycle.mjs
 ```
 
 自备 Chromium 可设置 `CHROMIUM_PATH`，使用 SwiftShader 另设 `SOFTWARE_GL=1`。测量建议串行进行，加载默认 5 轮，动效默认 3 轮，`RUNS` 可覆盖。基线复现可从本分支运行测试脚本，把两条 URL 指向独立的基线构建。
@@ -25,3 +26,5 @@ RESULTS=motion.json node scripts/audit/motion.mjs
 - 1440×900、DPR 1、未限速。390×844、DPR 2、触控、CDP 模拟 150 ms 延迟、下行 200000 B/s、上行 93750 B/s、CPU 四倍降速。
 - 每个页面独立新上下文，在 load 后 3 秒读取 Paint、LCP、CLS、Long Tasks 和 Resource Timing。统计 transferSize 大于零的导航及子资源编码后正文，不含传输头。内嵌脚本算在 HTML 里。blocking 是 FCP 后启动的长任务超过 50 ms 的时间和，受观察窗口限制，不能视为 Lighthouse TBT、INP 或真实用户数据。
 - 绘制测试单独进行，不叠加网络或 CPU 限速。暖机 600 ms 后连续 4 秒统计 WebGL drawArrays 提交及其间隔，另测暂停 750 ms 新增调用数。画布面积是各缓冲区宽高乘积之和，不能换算成耗电量或真实 GPU 吞吐。
+
+- `lifecycle.mjs` 对两个本地服务各执行 8 组交互与降级检查，包括触屏模拟、键盘、切换减少动效、刷新后记住暂停、模拟页面离开和返回、移出视口、丢失与恢复上下文、图片缺失和无脚本导航。需要支持 WebGL 的 Chromium。没有上下文丢失扩展时会报告跳过。

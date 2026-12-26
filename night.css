@@ -22,7 +22,34 @@ body:has(.night-home) .site-footer { color: #c5d3ed; border-color: #d3e1ff30; }
     linear-gradient(90deg, #040a1cf2 0%, #050c1fc9 26%, #050d2169 50%, #050c1d0a 76%),
     linear-gradient(0deg, #040a1afa, #040a1a85 15%, transparent 32%, transparent 78%, #040a1aa6);
 }
-.night-stars { z-index: -1; width: 100%; height: 100%; }
+/* The original meteor is in the artwork. Only small glints and two occasional trails move. */
+.night-stars { z-index: -1; overflow: hidden; display: none; }
+.night-home[data-motion-running] .night-stars { display: block; }
+.night-stars i {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%;
+  background: #d8e8ff; box-shadow: 0 0 6px #91bdff;
+  animation: shimmer 4.8s ease-in-out infinite alternate;
+}
+.night-stars i:nth-child(1) { left: 12%; top: 11%; animation-delay: -2s; }
+.night-stars i:nth-child(2) { left: 33%; top: 16%; animation-delay: -6s; }
+.night-stars i:nth-child(3) { left: 46%; top: 8%; animation-delay: -3s; }
+.night-stars i:nth-child(4) { left: 55%; top: 26%; animation-duration: 3.2s; }
+.night-stars i:nth-child(5) { left: 63%; top: 13%; animation-delay: -5s; }
+.night-stars i:nth-child(6) { left: 92%; top: 10%; animation-delay: -2s; }
+.night-stars::before, .night-stars::after {
+  content: ""; position: absolute; top: 9%; left: 56%; opacity: 0;
+  width: clamp(82px,12vw,210px); height: 1px; border-radius: 100%;
+  background: linear-gradient(90deg,#eff8ff,#9ec8ff85 26%,transparent);
+  transform-origin: 0 50%; animation: meteor 11s 1.7s linear infinite;
+}
+.night-stars::after { left: 49%; top: 10%; animation-duration: 17s; animation-delay: 6.3s; }
+@keyframes shimmer { from { opacity: .08; } to { opacity: .66; } }
+@keyframes meteor {
+  0% { opacity: 0; transform: rotate(-28deg) translateX(0) scaleX(.25); }
+  1.8% { opacity: .92; }
+  7.5% { opacity: .65; }
+  11%, 100% { opacity: 0; transform: rotate(-28deg) translateX(-172%) scaleX(1); }
+}
 .night-inner {
   position: relative; display: flex; flex-direction: column; margin: 0 auto; width: var(--site-width);
   min-height: 100vh; min-height: 100svh; padding-block: var(--header-size) var(--bottom-space);
@@ -80,12 +107,12 @@ body:has(.night-home) .site-footer { color: #c5d3ed; border-color: #d3e1ff30; }
 }
 .night-motion-toggle > span:first-child { display: inline-grid; place-items: center; min-width: 1.25em; }
 .night-motion-toggle:focus-visible, .night-motion-toggle:active { color: #f3f6ff; border-color: #d3e3ff80; background: #09142e66; }
-.character-motion { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; pointer-events: none; }
+.character-motion { position: absolute; width: 0; height: 0; visibility: hidden; pointer-events: none; }
+.night-home[data-motion-running] .character-motion { visibility: visible; }
 .night-home[data-motion-paused="true"] .night-image { transform: none; transition: none; }
-.night-home[data-motion-paused="true"] :is(.night-stars,.character-motion) { visibility: hidden !important; }
 .pet-head {
   position: absolute; z-index: 2; border: 0; border-radius: 50%; background: transparent; color: #dce8ff;
-  padding: 0; display: grid; place-items: center; outline-offset: 4px;
+  padding: 0; display: grid; place-items: center; outline-offset: 4px; touch-action: pan-y pinch-zoom;
 }
 .pet-head[hidden], .night-motion-toggle[hidden] { display: none; }
 .pet-head span {
@@ -127,6 +154,10 @@ body:has(.night-home) .site-footer { color: #c5d3ed; border-color: #d3e1ff30; }
 @media (max-width:700px) {
   .night-home { --portrait: clamp(442px,min(164vw,80svh),780px); --bottom-space: max(10px,env(safe-area-inset-bottom)); }
   .night-inner { padding-top: calc(var(--portrait) * .5); }
+  .night-stars { height: var(--portrait); bottom: auto; }
+  .night-stars i:nth-child(4) { left: 24%; }
+  .night-stars::before { left: 33%; top: 18%; }
+  .night-stars::after { left: 31%; top: 23%; }
   .night-image { bottom: auto; height: var(--portrait); background-position: 83% center; }
   .night-shade {
     background:

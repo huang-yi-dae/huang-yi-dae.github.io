@@ -26,7 +26,7 @@ function home({ projects, about, updated, links }) {
   return `<section class="scene-page night-home" data-scene="night"
       data-legacy-projects="${page("projects")}" data-legacy-writing="${page("writing")}" data-legacy-about="${page("now")}">
     <div class="night-image" aria-hidden="true"><canvas class="character-motion" aria-hidden="true"></canvas></div>
-    <div class="night-shade" aria-hidden="true"></div><canvas class="night-stars" aria-hidden="true"></canvas>
+    <div class="night-shade" aria-hidden="true"></div><div class="night-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="night-inner">
       <div class="night-copy">
         <p class="scene-kicker"><span></span> DAE · PERSONAL SPACE</p>

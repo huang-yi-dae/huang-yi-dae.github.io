@@ -1,0 +1,142 @@
+// Functional checks for a local production build with hardware WebGL or SwiftShader.
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+  args: process.env.SOFTWARE_GL ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : []
+});
+const sites = [process.env.NEXT_URL || "http://127.0.0.1:4211", process.env.PAGES_URL || "http://127.0.0.1:4210"];
+
+function probe(mode) {
+  const stats = window.testMotion = { contexts: 0, draws: 0, detached: 0 };
+  if (mode === "stored" && sessionStorage.getItem("dae-motion-paused") === null) {
+    sessionStorage.setItem("dae-motion-paused", "1");
+  }
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+    if (!type.startsWith("webgl")) return get.call(this, type, ...args);
+    if (mode === "no-gl") return null;
+    const gl = get.call(this, type, ...args);
+    if (gl && !gl.observed) {
+      stats.contexts++;
+      gl.observed = true;
+      const draw = gl.drawArrays;
+      gl.drawArrays = (...values) => {
+        stats.draws++;
+        if (!this.isConnected) stats.detached++;
+        return draw.call(gl, ...values);
+      };
+    }
+    return gl;
+  };
+}
+
+async function verify(root, mode) {
+  const mobile = mode === "touch";
+  const page = await browser.newPage({
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 },
+    isMobile: mobile, hasTouch: mobile,
+    reducedMotion: mode === "reduce" ? "reduce" : "no-preference",
+    javaScriptEnabled: mode !== "no-js"
+  });
+  page.setDefaultTimeout(9000);
+  const errors = [], requests = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("request", r => requests.push(new URL(r.url()).pathname));
+  await page.addInitScript(probe, mode);
+  if (mode === "no-blink") await page.route("**/blink-eye.png", route => route.abort());
+  if (mode === "no-portrait") await page.route("**/night.webp", route => route.abort());
+  const toggle = page.locator(".night-motion-toggle"), pet = page.locator(".pet-head");
+  const started = () => page.waitForSelector("[data-motion-running] canvas[data-character-motion]");
+  const stopped = async () => {
+    await page.waitForFunction(() => !document.querySelector("[data-motion-running]"));
+    const n = await page.evaluate(() => window.testMotion.draws);
+    await page.waitForTimeout(260);
+    assert.equal(await page.evaluate(() => window.testMotion.draws), n);
+    assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.playState === "running" && a.animationName).length), 0);
+  };
+  try {
+    await page.goto(root);
+    assert.equal(await page.locator(".night-destinations a").count(), 3);
+    assert.ok(await page.locator("h1").isVisible());
+    if (mode === "no-js") {
+      assert.ok(await toggle.isHidden());
+      await page.locator(".account-menu summary").click();
+      assert.ok(await page.locator('.account-menu a[href$="/sign-in"]').isVisible());
+    } else if (["no-gl", "no-blink", "no-portrait"].includes(mode)) {
+      await page.getByText("静态画面", { exact: true }).waitFor();
+      await stopped();
+      assert.ok(await toggle.isDisabled());
+      if (mode === "no-gl") assert.ok(!requests.includes("/scene-assets/blink-eye.png"));
+      if (mode === "no-portrait") assert.ok(await pet.isHidden());
+    } else {
+      if (mode === "reduce" || mode === "stored") {
+        await toggle.waitFor();
+        await stopped();
+        assert.equal(await page.evaluate(() => window.testMotion.contexts), 0);
+        assert.ok(!requests.includes("/scene-assets/blink-eye.png"));
+        if (mode === "reduce") await page.emulateMedia({ reducedMotion: "no-preference" });
+        else await toggle.click();
+      }
+      await started();
+      assert.equal(await page.evaluate(() => window.testMotion.contexts), 1);
+      assert.ok(!requests.includes("/api/auth/me"));
+      if (mobile) await pet.tap();
+      else { await pet.focus(); await page.keyboard.press("Space"); }
+      assert.match(await page.locator(".pet-feedback").textContent(), /闭上/);
+      if (mode === "normal") {
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await stopped();
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        await started();
+        await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide", { persisted: true })));
+        await stopped();
+        await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+        await started();
+        await page.locator(".night-image").evaluate(art => { art.style.transform = "translateY(180vh)"; });
+        await stopped();
+        await page.locator(".night-image").evaluate(art => { art.style.transform = ""; });
+        await started();
+        const supported = await page.evaluate(() => {
+          const gl = document.querySelector(".character-motion").getContext("webgl");
+          window.loss = gl.getExtension("WEBGL_lose_context");
+          window.loss?.loseContext();
+          return !!window.loss;
+        });
+        if (supported) {
+          await stopped();
+          await page.evaluate(() => window.loss.restoreContext());
+          await started();
+        } else console.log("Skipped context restoration on this renderer");
+      }
+      await toggle.focus();
+      await page.keyboard.press("Enter");
+      await stopped();
+      await page.reload();
+      await toggle.waitFor();
+      await stopped();
+      assert.equal(await page.evaluate(() => window.testMotion.contexts), 0);
+      await toggle.click();
+      await started();
+      await page.locator("header nav > a").first().click();
+      await page.locator(".room-projects").waitFor();
+      await page.waitForTimeout(200);
+      assert.equal(await page.evaluate(() => window.testMotion.detached), 0);
+      await page.goBack();
+      await started();
+    }
+    assert.deepEqual(errors, []);
+    console.log("PASS", root, mode);
+  } finally {
+    await page.close();
+  }
+}
+
+try {
+  for (const root of sites) {
+    for (const mode of ["normal", "touch", "reduce", "stored", "no-gl", "no-blink", "no-portrait", "no-js"]) {
+      await verify(root, mode);
+    }
+  }
+} finally { await browser.close(); }
