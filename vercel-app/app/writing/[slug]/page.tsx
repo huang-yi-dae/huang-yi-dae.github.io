@@ -24,7 +24,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
     <main className="article-wrap">
       <ArticleTocControls slug={slug} />
       <div className="article-top-nav">
-        <Link className="back-link" href="/#writing">
+        <Link className="back-link" href="/writing">
           ← 返回文章列表
         </Link>
         <FavoriteButton slug={slug} />

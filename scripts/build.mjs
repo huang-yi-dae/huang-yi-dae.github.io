@@ -1,6 +1,8 @@
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { initArticleToc } from "../vercel-app/lib/article-toc.mjs";
+import { renderScene } from "../vercel-app/lib/scene-pages.mjs";
+import { initSceneEffects } from "../vercel-app/lib/scene-effects.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content", "writing");
@@ -163,14 +165,16 @@ function frontmatter(raw) {
   }));
 }
 
-function shell({ title, description, body, article = false, path: pagePath = "/" }) {
+function shell({ title, description, body, article = false, scene = false, path: pagePath = "/" }) {
+  const base = pagePath === "/" ? "./" : "../";
+  const active = (name) => pagePath.startsWith("/"+name) ? ' aria-current="page"' : "";
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f3e8">
-  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="${scene && pagePath === "/" ? "#07122d" : "#f7f3e8"}">
+  <meta name="color-scheme" content="${scene && pagePath === "/" ? "dark" : "light"}">
   <meta name="description" content="${escapeHtml(description)}">
   <link rel="canonical" href="${SITE}${pagePath}">
   <meta property="og:url" content="${SITE}${pagePath}">
@@ -179,14 +183,14 @@ function shell({ title, description, body, article = false, path: pagePath = "/"
   <meta property="og:description" content="${escapeHtml(description)}">
   <link rel="alternate" type="application/rss+xml" href="${SITE}/rss.xml">
   <title>${escapeHtml(title)}</title>
-  <link rel="stylesheet" href="${article ? "../" : ""}styles.css">
+  <link rel="stylesheet" href="${base}styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header"><a class="wordmark" href="${article ? "../" : "./"}">黄毅 Dae</a><nav><a href="${article ? "../#projects" : "#projects"}">Projects</a><a href="${article ? "../#writing" : "#writing"}">Writing</a><a href="${article ? "../#about" : "#about"}">Now</a></nav></header>
+  <header class="site-header"><a class="wordmark" href="${base}">黄毅 Dae</a><nav><a href="${base}projects/"${active("projects")}>Projects</a><a href="${base}writing/"${active("writing")}>Writing</a><a href="${base}now/"${active("now")}>Now</a></nav></header>
   ${body}
   <footer class="site-footer"><a href="mailto:${about.contactEmail}">${about.contactEmail}</a><a href="https://github.com/huang-yi-dae">GitHub</a><a href="${SITE}/rss.xml">RSS</a><a href="https://afdian.com/a/baobaodae">数字工具包 · 爱发电</a></footer>
-  ${article ? '<script>(' + initArticleToc.toString() + ')();</script>' : ""}
+  ${article ? '<script>(' + initArticleToc.toString() + ')();</script>' : scene ? '<script>(' + initSceneEffects.toString() + ')();</script>' : ""}
 </body>
 </html>`;
 }
@@ -225,28 +229,25 @@ async function build() {
       ? `<section class="related-articles" id="related-articles"><p class="eyebrow">Related Articles</p><h2>相关阅读</h2><div class="related-grid">${suggested.map((item) => `<a class="related-card" href="${item.slug}.html"><span data-category="${escapeHtml(item.category)}">${item.category}</span><h3>${item.title}</h3><small>${item.date}</small></a>`).join("")}</div></section>`
       : "";
 
-    const articleBody = `<main id="main" class="article-wrap"><a class="back-link" href="../#writing">← Writing</a><article class="article"><p class="eyebrow">${article.category}${article.date ? ` · ${article.date}` : ""}</p><h1${article.lang ? ` lang="${article.lang}"` : ""}>${article.title}</h1><div class="article-content" lang="${article.lang || "zh-CN"}">${article.html}</div></article>${relatedHtml}</main>`;
+    const articleBody = `<main id="main" class="article-wrap"><a class="back-link" href="./">← Writing</a><article class="article"><p class="eyebrow">${article.category}${article.date ? ` · ${article.date}` : ""}</p><h1${article.lang ? ` lang="${article.lang}"` : ""}>${article.title}</h1><div class="article-content" lang="${article.lang || "zh-CN"}">${article.html}</div></article>${relatedHtml}</main>`;
     await writeFile(path.join(outputDir, "writing", `${article.slug}.html`), shell({ title: `${article.title} · 黄毅 Dae`, description: article.title, body: articleBody, article: true, path: `/writing/${article.slug}` }));
   }
 
-  const sorted = [...articles].sort((a,b)=>String(b.date).localeCompare(String(a.date))).sort((a,b)=>(b.featured?1:0)-(a.featured?1:0));
-  const articleCards = sorted.map((article) => `<a class="article-card${article.featured ? " is-featured" : ""}" href="writing/${article.slug}.html"><span data-category="${escapeHtml(article.category)}">${article.series || article.category}</span><h3${article.lang ? ` lang="${article.lang}"` : ""}>${article.title}</h3><small>${article.date}</small></a>`).join("");
-  const featuredSlugs = ["gradus","agentsradar","agentsearch","zhiheng"];
-  const featured = featuredSlugs.map((slug)=>projects.find((p)=>p.slug===slug)).filter(Boolean);
-  const lab = projects.filter((p)=>!featuredSlugs.includes(p.slug));
   const updated = new Date().toISOString().slice(0,10);
-  const home = `<main id="main">
-    <section class="intro"><div class="intro-copyblock"><p class="eyebrow">黄毅（Dae）· 中国矿业大学 大三 · Agent infra</p><h1 class="hero-title">一些还在<br>变成现实的想法。</h1><p class="lede intro-copy">我把学习、思考与行动里容易断掉的那一步，做成能亲手体验的 AI 系统。</p><p class="status"><span class="dot" aria-hidden="true"></span> 2027 春/夏实习求职中 · 上海 / 杭州 / 苏州 · 更新于 ${updated}</p><div class="cta"><a class="btn btn-primary" href="https://gradus.dpdns.org/" target="_blank" rel="noopener noreferrer">体验 Gradus ↗</a><a class="btn" href="mailto:${about.contactEmail}">发邮件</a></div></div><div class="desk" aria-label="探索者工作台"><a class="desk-note note-build" href="#projects"><small>正在构建</small><strong>把模糊意图<br>变成下一步</strong><span>打开作品 ↓</span></a><a class="desk-note note-think" href="#writing"><small>最近在想</small><strong>掌握感<br>不是能力</strong><span>阅读文章 ↗</span></a>${projects.filter((project) => project.desk).map((project) => `<a class="desk-note note-${project.slug}" href="${project.live}" target="_blank" rel="noreferrer"><small>作品 / ${project.order}</small><strong>${project.en}</strong><span>在线体验 ↗</span></a>`).join("")}</div></section>
-    <section id="projects" class="section"><p class="eyebrow">Selected work</p><h2>作品</h2><div class="projects featured-grid">${featured.map(projectCard).join("")}</div><details class="more"><summary>更多实验与工具（${lab.length}）</summary><ul class="lab-list">${lab.map((p)=>`<li><h3>${p.name}${p.slug==="qwen3raglab" ? ` <span class="tag-neg">Negative result</span>` : ""}</h3><p>${p.slug==="qwen3raglab" ? "3 个 LoRA 均未过验收；保留了归因与复现脚本。" : p.description}</p><p class="links card-links"><a href="${p.repo}">源码 ↗</a>${p.live ? `<a href="${p.live}">打开作品 ↗</a>` : `<a href="${p.repo}">${p.slug==="agentsearch" ? "CLI 用法" : "README"} ↗</a>`}</p></li>`).join("")}</ul></details></section>
-    <section id="writing" class="section writing"><p class="eyebrow">Writing</p><h2>思考与笔记</h2><p class="section-copy">关于学习如何发生、行动如何延续，以及我在技术学习中留下的解释。</p><div class="article-grid">${articleCards}</div></section>
-    <section id="about" class="about"><p class="eyebrow">Now</p><h2>${about.nowHeading}</h2><p class="status">更新于 ${updated}</p><ul class="about-list">${about.now.map((item) => `<li><strong>${item.title}</strong><span>${item.detail}</span>${item.linkUrl ? `<a href="${item.linkUrl}" target="_blank" rel="noreferrer">${item.linkLabel}</a>` : ""}</li>`).join("")}</ul></section>
-  </main>`;
-  await writeFile(path.join(outputDir, "index.html"), shell({ title: "黄毅（Dae）· Agent infra 开发者", description: "中国矿业大学大三，方向 Agent infra。作品：Gradus、agents-radar、agent-search。正在学习 SGLang，寻找 2027 春/夏实习。", body: home, path: "/" }));
-  await writeFile(path.join(outputDir, "styles.css"), (await readFile(path.join(root, "styles.css"), "utf8")) + "\n" + (await readFile(path.join(root, "typography.css"), "utf8")));
+  const meta = {home:["黄毅（Dae）· Agent infra 开发者","中国矿业大学大三，Agent infra 开发者。","/"],projects:["作品 · 黄毅 Dae","Dae 的作品与实验。","/projects"],writing:["思考与笔记 · 黄毅 Dae","关于学习、思考与行动的笔记。","/writing"],now:["正在做的事 · 黄毅 Dae","近期学习与项目。","/now"]};
+  for (const kind of Object.keys(meta)) {
+    const [title,description,url]=meta[kind], base=kind==="home"?"./":"../";
+    const links={projects:base+"projects/",writing:base+"writing/",now:base+"now/",article:(slug)=>base+"writing/"+slug+".html"};
+    const body='<main id="main" class="scene-main">'+renderScene(kind,{projects,posts,about,updated,links})+'</main>';
+    const out=kind==="home"?outputDir:path.join(outputDir,kind);await mkdir(out,{recursive:true});
+    await writeFile(path.join(out,"index.html"),shell({title,description,body,scene:true,path:url}));
+  }
+  await writeFile(path.join(outputDir, "styles.css"), (await Promise.all(["styles.css","typography.css","scenes.css"].map(file=>readFile(path.join(root,file),"utf8")))).join("\n"));
+  await cp(path.join(root, "vercel-app", "public", "scene-assets"), path.join(outputDir, "scene-assets"), {recursive:true});
   await cp(path.join(root, "vercel-app", "public", "article-assets"), path.join(outputDir, "article-assets"), { recursive: true });
   await writeFile(path.join(outputDir, "404.html"), shell({ title: "页面不存在 · 黄毅 Dae", description: "页面不存在", body: `<main id="main" class="article-wrap"><h1>这一页还不存在</h1><p><a href="/">回到首页</a> · <a href="${SITE}">前往主站</a></p></main>`, path: "/" }));
   await writeFile(path.join(outputDir, "robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
-  await writeFile(path.join(outputDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}</loc></url>${posts.map((p)=>`<url><loc>${SITE}/writing/${p.slug}</loc><lastmod>${p.date}</lastmod></url>`).join("")}</urlset>`);
+  await writeFile(path.join(outputDir, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}</loc></url>${["projects","writing","now"].map(name=>`<url><loc>${SITE}/${name}</loc></url>`).join("")}${posts.map((p)=>`<url><loc>${SITE}/writing/${p.slug}</loc><lastmod>${p.date}</lastmod></url>`).join("")}</urlset>`);
   const esc = (v) => String(v).replace(/&/g,"&amp;").replace(/</g,"&lt;");
   await writeFile(path.join(outputDir, "rss.xml"), `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>黄毅 · Dae</title><link>${SITE}</link><description>学习与行动、Agent infra 技术笔记</description>${posts.map((p)=>`<item><title>${esc(p.title)}</title><link>${SITE}/writing/${p.slug}</link><guid>${SITE}/writing/${p.slug}</guid><pubDate>${new Date(p.date).toUTCString()}</pubDate></item>`).join("")}</channel></rss>`);
 }
