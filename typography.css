@@ -2,7 +2,7 @@
 .article-wrap {
   --frame: 720px;
   --reading-size: 1.0625rem;
-  --reading-leading: 1.85;
+  --reading-leading: 1.75;
   --reading-measure: 38em;
   width: min(var(--frame), 100% - 2 * var(--gutter));
   margin: 0 auto; padding: clamp(28px,5.5svh,56px) 0 clamp(80px,10svh,112px);

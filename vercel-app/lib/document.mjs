@@ -30,7 +30,7 @@ export function shell({ title, description, body, contact, scripts, primary = fa
   <title>${escapeHtml(title)}</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   ${home ? '<link rel="preload" as="image" href="/scene-assets/night.webp" fetchpriority="high">' : ""}
-  ${styles ? `<style>${styles}</style>` : `<link rel="stylesheet" href="${base}${css}.css${scene ? "?v=ambient-20261228" : ""}">`}
+  ${styles ? `<style>${styles}</style>` : `<link rel="stylesheet" href="${base}${css}.css${scene ? "?v=ambient-20261228" : article ? "?v=reading-20261228" : ""}">`}
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
