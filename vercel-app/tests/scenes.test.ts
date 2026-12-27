@@ -1,3 +1,4 @@
+import { sceneResponse } from "../lib/scene-response";
 import { describe, expect, it } from "vitest";
 import about from "../../content/about.json";
 import posts from "../../content/posts.json";
@@ -59,5 +60,26 @@ describe("published rooms", () => {
       }
     }
     for (const entry of about.now) expect(render("now")).toContain(entry.title);
+  });
+});
+
+describe("public Next documents", () => {
+  it.each(["home", "projects", "writing", "now"] as const)("prerenders %s without a session or client framework", async kind => {
+    const response = sceneResponse(kind);
+    const html = await response.text();
+    const path = kind === "home" ? "/" : "/" + kind;
+    expect(response.headers.get("Content-Type")).toContain("text/html");
+    expect(html).toContain(`rel="canonical" href="https://baobaodae.dpdns.org${path}"`);
+    expect(html).toContain('href="/sign-in"');
+    expect(html).toContain('href="/sign-up"');
+    expect(html).toContain('href="/projects"');
+    expect(html).toContain('href="/writing"');
+    expect(html).toContain('href="/now"');
+    expect(html).not.toContain("/_next/");
+    expect(html.includes("/scene-assets/scene-effects.mjs")).toBe(kind === "home");
+    expect(html.includes("/scene-assets/night.webp")).toBe(kind === "home");
+    expect(html).toContain("initAccountMenu");
+    expect(html).toContain('class="skip-link"');
+    expect(html.match(/<h1>/g)).toHaveLength(1);
   });
 });

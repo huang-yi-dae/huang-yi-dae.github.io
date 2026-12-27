@@ -2,8 +2,8 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { initArticleToc } from "../vercel-app/lib/article-toc.mjs";
 import { renderScene } from "../vercel-app/lib/scene-pages.mjs";
-import { initRoom } from "../vercel-app/lib/room-effects.mjs";
-import { bindDisclosure } from "../vercel-app/lib/disclosure.mjs";
+import { bindDisclosure, initRoom } from "../vercel-app/public/scene-assets/navigation.mjs";
+import { shell as documentFrame } from "../vercel-app/lib/document.mjs";
 
 import { renderMarkdown, escapeHtml } from "../vercel-app/lib/markdown.mjs";
 
@@ -20,53 +20,15 @@ const fmtDate = (iso) => String(iso).slice(0,7).replace("-",".");
 
 const articleMeta = Object.fromEntries(posts.map((p)=>[p.slug,{title:p.title,category:p.tag,date:fmtDate(p.date),lang:p.lang,featured:p.featured,series:p.series}]));
 
-function shell({ title, description, body, article = false, scene = false, path: pagePath = "/" }) {
-  const base = pagePath === "/" ? "/" : "../";
-  const home = scene && pagePath === "/";
-  const css = home ? "night" : scene ? "scenes" : "reading";
-  const active = (name) => pagePath.startsWith("/" + name) ? ' aria-current="page"' : "";
-  return `<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="${scene && pagePath === "/" ? "#07122d" : "#f7f3e8"}">
-  <meta name="color-scheme" content="${scene && pagePath === "/" ? "dark" : "light"}">
-  <meta name="description" content="${escapeHtml(description)}">
-  <link rel="canonical" href="${SITE}${pagePath}">
-  <meta property="og:url" content="${SITE}${pagePath}">
-  <meta property="og:type" content="${article ? "article" : "website"}">
-  <meta property="og:title" content="${escapeHtml(title)}">
-  <meta property="og:description" content="${escapeHtml(description)}">
-  <link rel="alternate" type="application/rss+xml" href="${SITE}/rss.xml">
-  <title>${escapeHtml(title)}</title>
-  <link rel="icon" type="image/svg+xml" href="/icon.svg">
-  ${home ? '<link rel="preload" as="image" href="/scene-assets/night.webp" fetchpriority="high">' : ""}
-  <link rel="stylesheet" href="${base}${css}.css">
-</head>
-<body>
-  <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header"><a class="wordmark" href="${base}">黄毅 Dae</a><nav aria-label="主导航"><a href="${base}projects/"${active("projects")}>Projects</a><a href="${base}writing/"${active("writing")}>Writing</a><a href="${base}now/"${active("now")}>Now</a>
-    <details class="account-menu">
-      <summary aria-label="账户菜单" title="账户菜单">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="9" r="3"/><path d="M5.7 18.5a6.8 6.8 0 0 1 12.6 0"/>
-        </svg>
-      </summary>
-      <div class="account-popover">
-        <div class="popover-user-info"><span class="popover-user-name">账户服务</span><span class="popover-user-email">前往主站登录、注册或管理个人资料。</span></div>
-        <a class="popover-link" href="${SITE}/sign-in">登录</a><a class="menu-primary" href="${SITE}/sign-up">注册账号</a>
-      </div>
-    </details>
-  </nav></header>
-  ${body}
-  <footer class="site-footer"><a href="mailto:${about.contactEmail}">${about.contactEmail}</a><a href="https://github.com/huang-yi-dae">GitHub</a><a href="${SITE}/rss.xml">RSS</a><a href="https://afdian.com/a/baobaodae">数字工具包 · 爱发电</a></footer>
+function shell(options) {
+  const { article, scene } = options;
+  const home = scene && options.path === "/";
+  const scripts = `
   <script>${bindDisclosure.toString()}; bindDisclosure(document.querySelector(".account-menu"));</script>
   ${article ? '<script>(' + initArticleToc.toString() + ')(document,bindDisclosure);</script>'
-    : home ? '<script type="module">import { initSceneEffects } from "/scene-effects.mjs"; initSceneEffects(document.querySelector(".night-home"));</script>'
-    : scene ? '<script>(' + initRoom.toString() + ')(document.querySelector(".room-scene"));</script>' : ""}
-</body>
-</html>`;
+    : home ? '<script type="module">import { initSceneEffects } from "/scene-assets/scene-effects.mjs"; initSceneEffects(document.querySelector(".night-home"));</script>'
+    : scene ? '<script>(' + initRoom.toString() + ')(document.querySelector(".room-scene"));</script>' : ""}`;
+  return documentFrame({ ...options, contact: about.contactEmail, scripts });
 }
 
 async function build() {
@@ -111,9 +73,6 @@ async function build() {
   for (const [name, file] of [["night", "night"], ["scenes", "scenes"], ["reading", "typography"]]) {
     const css = await readFile(path.join(root, file + ".css"), "utf8");
     await writeFile(path.join(outputDir, name + ".css"), baseCss + "\n" + css);
-  }
-  for (const file of ["character-motion.mjs", "scene-effects.mjs"]) {
-    await cp(path.join(root, "vercel-app", "lib", file), path.join(outputDir, file));
   }
   await cp(path.join(root, "vercel-app", "app", "icon.svg"), path.join(outputDir, "icon.svg"));
   await cp(path.join(root, "vercel-app", "public", "scene-assets"), path.join(outputDir, "scene-assets"), {recursive:true});

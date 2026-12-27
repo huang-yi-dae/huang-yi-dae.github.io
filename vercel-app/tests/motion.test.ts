@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { projectArtwork } from "../lib/scene-effects.mjs";
-import { poses } from "../lib/character-motion.mjs";
+import { projectArtwork } from "../public/scene-assets/scene-effects.mjs";
+import { poses } from "../public/scene-assets/character-motion.mjs";
 
 describe("night portrait", () => {
   it.each([

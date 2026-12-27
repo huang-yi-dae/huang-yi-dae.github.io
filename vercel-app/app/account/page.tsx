@@ -29,7 +29,7 @@ export default async function AccountPage() {
         <li key={slug}>
           <Link href={`/writing/${slug}`} prefetch={false}>{posts.find(p => p.slug === slug)?.title || slug}</Link>
         </li>
-      ))}</ul> : <p>还没有收藏。去<Link href="/writing" prefetch={false}>文章列表</Link>看看。</p>}
+      ))}</ul> : <p>还没有收藏。去<a href="/writing">文章列表</a>看看。</p>}
     </main>
   );
 }

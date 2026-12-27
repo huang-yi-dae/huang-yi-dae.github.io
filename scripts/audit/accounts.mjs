@@ -182,6 +182,21 @@ try {
   await click("登录");
   await path("/account");
   await page.getByRole("heading",{name:"夜空"}).waitFor();
+  await page.locator(".wordmark").tap();
+  await path("/");
+  await page.locator(".night-motion-toggle").waitFor();
+  await page.locator(".account-menu summary").tap();
+  await page.locator(".popover-user-name").filter({hasText:"夜空"}).waitFor();
+  await page.locator(".account-menu a[href='/account/settings']").tap();
+  await path("/account/settings");
+  await page.goto(url + "/projects");
+  await page.locator(".account-menu summary").tap();
+  await page.locator(".account-menu button").tap();
+  await path("/");
+  await page.locator(".account-menu summary").tap();
+  await page.locator(".account-menu a[href='/sign-up']").waitFor();
+  assert.equal(await page.locator(".account-menu button").count(),0);
+  step("session on the public home, profile from the menu, logout in the project room");
   assert.deepEqual(errors,[]);
   step("private page redirect, reset, menu logout, new sign-in, no page errors");
 } catch (error) {
