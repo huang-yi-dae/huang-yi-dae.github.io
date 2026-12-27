@@ -22,8 +22,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         <div id="main" tabIndex={-1}>{children}</div>
         <footer className="site-footer">
-          <a href={`mailto:${about.contactEmail}`}>{about.contactEmail}</a>
           <a href="https://github.com/huang-yi-dae" rel="me noopener noreferrer">GitHub</a>
+          <a href={`mailto:${about.contactEmail}`}>邮箱</a>
         </footer>
       </body>
     </html>

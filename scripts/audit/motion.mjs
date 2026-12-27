@@ -61,13 +61,14 @@ async function profile(width, height, index) {
     }
     return { duration, contexts, callbacks, streams, pixels: Object.values(streams).reduce((n,s)=>n+s.width*s.height,0) };
   }, start);
-  await page.locator('.night-motion-toggle').click();
+  await page.locator('.account-menu summary').click();
+  await page.locator('#reduce-motion').check();
   await page.waitForTimeout(300);
   const first = await page.evaluate(() => [window.drawStats.calls.length, window.drawStats.callbacks]);
   await page.waitForTimeout(750);
   const paused = await page.evaluate(([n, c]) => ({
     extraDraws: window.drawStats.calls.length - n, extraCallbacks: window.drawStats.callbacks - c,
-    name: document.querySelector('.night-motion-toggle').innerText
+    checked: document.querySelector('#reduce-motion').checked
   }), first);
   await context.close();
   return { width, height, index, ...data, paused };

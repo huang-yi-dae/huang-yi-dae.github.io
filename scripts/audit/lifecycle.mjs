@@ -47,7 +47,11 @@ async function verify(root, mode) {
   await page.addInitScript(probe, mode);
   if (mode === "no-blink") await page.route("**/blink-eye.png", route => route.abort());
   if (mode === "no-portrait") await page.route("**/night.webp", route => route.abort());
-  const toggle = page.locator(".night-motion-toggle");
+  const toggle = page.locator("#reduce-motion");
+  const menu = page.locator(".account-menu");
+  const open = async () => { if (!await menu.evaluate(el=>el.open)) await menu.locator("summary").click(); };
+  const close = async () => { if (await menu.evaluate(el=>el.open)) await menu.locator("summary").click(); };
+  const change = async () => { await open(); await toggle.click(); await close(); };
   const started = () => page.waitForSelector("[data-motion-running] canvas[data-character-motion]");
   const stopped = async () => {
     await page.waitForFunction(() => !document.querySelector("[data-motion-running]"));
@@ -66,22 +70,22 @@ async function verify(root, mode) {
       await page.locator(".account-menu summary").click();
       assert.ok(await page.locator('.account-menu a[href$="/sign-in"]').isVisible());
     } else if (["no-gl", "no-blink", "no-portrait"].includes(mode)) {
-      await page.getByText("静态画面", { exact: true }).waitFor();
+      await page.locator(".night-home[data-motion-paused=true]").waitFor({state:"attached"});
       await stopped();
       assert.ok(await toggle.isDisabled());
       if (mode === "no-gl") assert.ok(!requests.includes("/scene-assets/blink-eye.png"));
     } else {
       if (mode === "reduce" || mode === "stored") {
-        await toggle.waitFor();
+        await page.locator(".night-home[data-motion-paused=true]").waitFor({state:"attached"});
         await stopped();
         assert.equal(await page.evaluate(() => window.testMotion.contexts), 0);
         assert.ok(!requests.includes("/scene-assets/blink-eye.png"));
         if (mode === "reduce") await page.emulateMedia({ reducedMotion: "no-preference" });
-        else await toggle.click();
+        else await change();
       }
       await started();
       assert.equal(await page.evaluate(() => window.testMotion.contexts), 1);
-      assert.ok(!requests.includes("/api/auth/me"));
+      if (mode !== "stored") assert.ok(!requests.includes("/api/auth/me"));
       const art = page.locator(".night-image");
       const before = await art.evaluate(el => ({ transform: getComputedStyle(el).transform, style: el.style.cssText }));
       if (mobile) await page.touchscreen.tap(300,155);
@@ -115,14 +119,16 @@ async function verify(root, mode) {
           await started();
         } else console.log("Skipped context restoration on this renderer");
       }
+      await open();
       await toggle.focus();
-      await page.keyboard.press("Enter");
+      await page.keyboard.press("Space");
+      await close();
       await stopped();
       await page.reload();
-      await toggle.waitFor();
+      await page.locator(".night-home[data-motion-paused=true]").waitFor({state:"attached"});
       await stopped();
       assert.equal(await page.evaluate(() => window.testMotion.contexts), 0);
-      await toggle.click();
+      await change();
       await started();
       await page.locator("header nav > a").first().click();
       await page.locator(".room-projects").waitFor();

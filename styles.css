@@ -53,9 +53,10 @@ button:disabled { cursor: default; }
 .wordmark { color: var(--ink); font-size: 1rem; font-weight: 700; white-space: nowrap; }
 .site-footer {
   min-height: var(--footer-size); border-top: 1px solid var(--line);
-  font-size: .8125rem; padding: 6px 0; color: var(--muted);
+  font-size: .8125rem; padding: 6px 0; color: var(--muted); justify-content: flex-end;
 }
-.site-footer a { color: inherit; overflow-wrap: anywhere; }
+.site-footer a { color: inherit; overflow-wrap: anywhere; justify-content: center; }
+.site-footer a:last-child { justify-content: flex-end; }
 .scene-link { text-decoration: none; }
 .scene-link > span:first-child { text-decoration-line: underline; text-decoration-thickness: inherit; }
 .account-menu { position: relative; flex: none; }
@@ -76,6 +77,9 @@ button:disabled { cursor: default; }
   border-radius: 14px; box-shadow: 0 12px 36px #07122d2e;
 }
 .popover-user-info { display: grid; gap: 4px; padding: 4px 6px 12px; border-bottom: 1px solid var(--line); }
+.motion-setting { display: flex; align-items: center; gap: 8px; padding: 7px 10px; min-height: 44px; color: var(--ink); font-size: .9rem; cursor: pointer; }
+.motion-setting[hidden] { display: none; }
+.motion-setting input { accent-color: var(--accent-text); width: 16px; height: 16px; margin: 0; }
 .popover-user-name { font-weight: 650; font-size: .94rem; }
 .popover-user-email { color: var(--muted); font-size: .8125rem; }
 .account-popover a, .account-popover button {

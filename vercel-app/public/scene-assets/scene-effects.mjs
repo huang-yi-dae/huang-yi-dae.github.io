@@ -45,8 +45,8 @@ export function initSceneEffects(scene) {
   redirect();
 
   const art = scene.querySelector(".night-image"), canvas = art?.querySelector("canvas");
-  const toggle = scene.querySelector(".night-motion-toggle");
-  if (!art || !canvas || !toggle) return () => {};
+  const toggle = document.querySelector("#reduce-motion");
+  if (!art || !canvas) return () => {};
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const listeners = new AbortController();
@@ -141,13 +141,11 @@ export function initSceneEffects(scene) {
   }
   function sync() {
     if (disposed) return;
-    const label = reduced.matches ? "已减少动效" : failed || lost ? "静态画面" : paused ? "继续动效" : "暂停动效";
-    if (toggle.hidden || label !== toggle.lastElementChild.textContent) {
-      scene.dataset.motionPaused = String(paused || reduced.matches || failed || lost);
-      toggle.hidden = false;
+    scene.dataset.motionPaused = String(paused || reduced.matches || failed || lost);
+    if (toggle) {
+      toggle.closest("label").hidden = false;
+      toggle.checked = paused || reduced.matches || failed || lost;
       toggle.disabled = reduced.matches || failed || lost;
-      toggle.firstElementChild.textContent = toggle.disabled ? "·" : paused ? "▶" : "Ⅱ";
-      toggle.lastElementChild.textContent = label;
     }
     if (!canPlay()) return stop();
     if (renderer) {
@@ -157,8 +155,8 @@ export function initSceneEffects(scene) {
     }
   }
   listen(window, "hashchange", redirect);
-  listen(toggle, "click", () => {
-    paused = !paused;
+  if (toggle) listen(toggle, "change", () => {
+    paused = toggle.checked;
     try { sessionStorage.setItem("dae-motion-paused", paused ? "1" : "0"); } catch {}
     sync();
   });
@@ -196,6 +194,6 @@ export function initSceneEffects(scene) {
     renderer?.dispose();
     assets?.[1].close?.();
     if (gl) canvas.width = canvas.height = 1;
-    toggle.hidden = true;
+    if (toggle) toggle.closest("label").hidden = true;
   };
 }

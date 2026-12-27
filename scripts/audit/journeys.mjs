@@ -33,7 +33,7 @@ async function verify(stack, root, width) {
     await page.locator(name === "home" ? ".night-home" : ".room-" + name).waitFor();
     const current = page.locator("header [aria-current=page]");
     if (name === "home") {
-      await page.locator(".night-motion-toggle").waitFor();
+      await page.locator(".night-home[data-motion-paused]").waitFor({state:"attached"});
       assert.equal(await current.count(),0);
     } else {
       await page.waitForFunction(name=>document.querySelector("header [aria-current=page]")?.href.endsWith(name),route(name,stack));
@@ -50,7 +50,7 @@ async function verify(stack, root, width) {
     await verifyPage("home");
     assert.equal(requestLog.filter(s=>s.includes("/api/")).length,0);
     const links = await page.locator("footer a").evaluateAll(els=>els.map(el=>el.href));
-    assert.deepEqual(links, ["mailto:" + about.contactEmail,"https://github.com/huang-yi-dae"]);
+    assert.deepEqual(links, ["https://github.com/huang-yi-dae","mailto:" + about.contactEmail]);
     if (!touch) {
       await page.keyboard.press("Tab");
       await focusIs(".skip-link");

@@ -26,11 +26,6 @@ function inspect() {
   }
   const panel = box(document.querySelector(".account-popover"));
   if (panel.left < -1 || panel.right > innerWidth + 1) errors.push("account width");
-  const scene = document.querySelector(".night-home");
-  if (scene) {
-    const date = box(scene.querySelector(".night-destinations")), toggle = box(scene.querySelector(".night-motion-toggle"));
-    if (date.right > toggle.left && date.bottom > toggle.top && date.top < toggle.bottom) errors.push("navigation/toggle overlap");
-  }
   return errors.slice(0,6);
 }
 try {
@@ -42,7 +37,7 @@ try {
       const page = await browser.newPage({ ...screen(width,height), reducedMotion:"reduce" });
       for (const name of cases) {
         await page.goto(root + route(name,stack));
-        if (name === "home") await page.locator(".night-motion-toggle").waitFor();
+        if (name === "home") await page.locator(".night-home[data-motion-paused]").waitFor({state:"attached"});
         if (name === "projects") await page.locator("main details").evaluateAll(items => items.forEach(e=>e.open=true));
         await page.locator(".account-menu").evaluate(e => e.open=true);
         await page.evaluate(() => document.fonts.ready);

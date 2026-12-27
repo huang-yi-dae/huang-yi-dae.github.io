@@ -23,7 +23,7 @@ try {
         "click",
         (event) => {
           const name =
-            event.target.closest(".night-motion-toggle,#account-menu-summary")?.className ||
+            event.target.closest(".motion-setting,#account-menu-summary")?.className ||
             "menu";
           const t = event.timeStamp;
           const observed = performance.now();
@@ -42,7 +42,7 @@ try {
     });
     await page.goto((NEXT_URL || "http://127.0.0.1:4211") + "/", { waitUntil: "domcontentloaded" });
     await page.locator('[data-character-motion="active"]').waitFor({ state: "attached" });
-    const pause = page.locator(".night-motion-toggle"),
+    const pause = page.locator("#reduce-motion"),
       menu = page.locator(".account-menu summary");
     const tap = async (el) => {
       const b = await el.boundingBox();
@@ -55,12 +55,14 @@ try {
     assert.ok(await page.locator(".account-menu").evaluate((el) => el.open));
     await tap(menu);
     assert.ok(!(await page.locator(".account-menu").evaluate((el) => el.open)));
+    await tap(menu);
     await tap(pause);
     assert.equal(await page.locator(".night-home").getAttribute("data-motion-paused"), "true");
     await tap(pause);
+    await tap(menu);
     await page.locator('[data-character-motion="active"]').waitFor({ state: "attached" });
     const timing = await page.evaluate(() => window.observed);
-    assert.equal(timing.length, 4);
+    assert.equal(timing.length, 6);
     values.push(...timing.map((r) => ({ trial, ...r })));
     console.log(trial, JSON.stringify(timing));
     writeFileSync(process.env.RESULTS || "touch-timing.json", JSON.stringify(values, null, 2));

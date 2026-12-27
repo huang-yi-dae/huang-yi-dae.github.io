@@ -14,10 +14,14 @@ try {
         await page.goto(root + route(name,stack));
         assert.equal(await page.locator(".wordmark").innerText(),"Dae");
         assert.deepEqual(await page.locator("header nav > a").allTextContents(),labels);
-        assert.deepEqual(await page.locator("footer a").evaluateAll(els => els.map(e=>e.href)),["mailto:"+about.contactEmail,"https://github.com/huang-yi-dae"]);
+        assert.deepEqual(await page.locator("footer a").evaluateAll(els => els.map(e=>e.href)),["https://github.com/huang-yi-dae","mailto:"+about.contactEmail]);
+        assert.deepEqual(await page.locator("footer a").allTextContents(),["GitHub","邮箱"]);
+        assert.ok(await page.locator("footer").evaluate(e=>{ const [a,b]=e.querySelectorAll("a"); return Math.abs(b.getBoundingClientRect().right-e.getBoundingClientRect().right)<2 && a.getBoundingClientRect().right<=b.getBoundingClientRect().left; }));
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
         if (name === "home") {
           assert.deepEqual(await page.locator(".night-destinations a").allTextContents(),labels);
+          assert.equal(await page.locator(".night-identity,.night-motion-toggle,.night-bottom").count(),0);
+          assert.ok(await page.locator("#reduce-motion").isHidden());
           const count = [...(await page.locator(".night-copy").innerText()).replace(/\s/g,"")].length;
           assert.ok(count<=50,"Homepage copy: " + count);
           assert.ok(await page.locator(".night-destinations a").evaluateAll(els=>els.every(e=>e.getBoundingClientRect().height>=44)));

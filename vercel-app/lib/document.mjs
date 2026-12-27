@@ -30,15 +30,15 @@ export function shell({ title, description, body, contact, scripts, primary = fa
   <title>${escapeHtml(title)}</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   ${home ? '<link rel="preload" as="image" href="/scene-assets/night.webp" fetchpriority="high">' : ""}
-  ${styles ? `<style>${styles}</style>` : `<link rel="stylesheet" href="${base}${css}.css${scene ? "?v=minimal-20261228" : article ? "?v=reading-20261228" : ""}">`}
+  ${styles ? `<style>${styles}</style>` : `<link rel="stylesheet" href="${base}${css}.css${scene ? "?v=quiet-20261228" : article ? "?v=reading-quiet-20261228" : ""}">`}
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="site-header"><a class="wordmark" href="${base}">Dae</a><nav aria-label="主导航"><a href="${base}projects${end}"${active("projects")}>作品</a><a href="${base}writing${end}"${active("writing")}>写作</a><a href="${base}now${end}"${active("now")}>近况</a>
-    <details class="account-menu" id="account-menu-details">${menuContent(primary, SITE)}</details>
+    <details class="account-menu" id="account-menu-details">${menuContent(primary, SITE, home)}</details>
   </nav></header>
   ${body}
-  <footer class="site-footer"><a href="mailto:${escapeHtml(contact)}">${escapeHtml(contact)}</a><a rel="me" href="https://github.com/huang-yi-dae">GitHub</a></footer>
+  <footer class="site-footer"><a rel="me" href="https://github.com/huang-yi-dae">GitHub</a><a href="mailto:${escapeHtml(contact)}">邮箱</a></footer>
   ${scripts}
 </body>
 </html>`;

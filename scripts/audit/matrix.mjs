@@ -48,13 +48,13 @@ try {
           r.url = page.url();
           await page.locator("h1").first().waitFor();
           await page.evaluate(() => document.fonts.ready);
-          if (name === "home") await page.locator(".night-motion-toggle").waitFor();
+          if (name === "home") await page.locator(".night-home[data-motion-paused]").waitFor({state:"attached"});
           if (article) await page.locator(".toc-desktop [aria-current]").waitFor({state:"attached"});
           await page.waitForTimeout(name === "home" ? 800 : 120);
           Object.assign(r, await page.evaluate(() => {
             const all = sel => [...document.querySelectorAll(sel)];
             const box = e => { const b = e.getBoundingClientRect(); return [b.x,b.y,b.width,b.height].map(Math.round); };
-            const shapes = ["header", ".night-copy", ".night-destinations",".night-motion-toggle",".scene-index",".scene-content",".article-toc","footer"];
+            const shapes = ["header", ".night-copy", ".night-destinations",".scene-content",".article-toc","footer"];
             const boxes = Object.fromEntries(shapes.flatMap(sel => {
               const item = document.querySelector(sel);
               return item ? [[sel, box(item)]] : [];
@@ -67,7 +67,7 @@ try {
             return {
               title: document.title, h1: all("h1").length, overflow: document.documentElement.scrollWidth - innerWidth,
               length: document.documentElement.scrollHeight, boxes, clipped,
-              motion: document.querySelector(".night-motion-toggle")?.innerText,
+              motion: document.querySelector(".night-home")?.dataset.motionPaused,
               images: all(".article img").length, formulas: all(".article math").length, toc: all(".toc-desktop a").length,
               active: document.querySelector("header a[aria-current]")?.getAttribute("href"),
               articleBytes: document.querySelector(".article-content")?.textContent.length

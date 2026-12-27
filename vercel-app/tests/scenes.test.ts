@@ -26,7 +26,8 @@ describe("published rooms", () => {
     expect(html).not.toContain("DAE · PERSONAL SPACE");
     expect(html).not.toContain("night-contact");
     expect(html).toContain('data-legacy-about="/now"');
-    expect(html).toContain('class="night-motion-toggle" type="button" hidden');
+    expect(html).not.toContain("night-motion-toggle");
+    expect(html).not.toContain("night-identity");
     expect(html).not.toContain("pet-head");
     expect(html).not.toContain("pet-feedback");
   });
@@ -86,7 +87,8 @@ describe("public Next documents", () => {
     expect(html).toContain('class="wordmark" href="/">Dae</a>');
     const footer = html.match(/<footer[^>]*>(.*?)<\/footer>/s)![1];
     expect(footer.match(/<a /g)).toHaveLength(2);
-    expect(footer).toContain(`mailto:${about.contactEmail}`);
+    expect(footer).toContain(`href="mailto:${about.contactEmail}">邮箱</a>`);
+    expect(html.includes('id="reduce-motion"')).toBe(kind === "home");
     expect(footer).toContain("https://github.com/huang-yi-dae");
     expect(html).toContain('name="color-scheme" content="dark"');
     expect(html).toContain('name="theme-color" content="' + (kind === "home" ? "#07122d" : "#0c1627") + '"');

@@ -28,14 +28,10 @@ function home({ links }) {
     <div class="night-shade" aria-hidden="true"></div><div class="night-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="night-inner">
       <div class="night-copy">
-        <p class="night-identity">黄毅 · Agent Infra</p>
         <h1>一些还在<br>变成现实的想法。</h1>
         <nav class="night-destinations" aria-label="探索个人空间">
           ${destinations.map(([key, label]) => `<a href="${page(key)}"><strong>${label}</strong></a>`).join("")}
         </nav>
-      </div>
-      <div class="night-bottom">
-        <button class="night-motion-toggle" type="button" hidden><span aria-hidden="true">Ⅱ</span><span>暂停动效</span></button>
       </div>
     </div>
   </section>`;

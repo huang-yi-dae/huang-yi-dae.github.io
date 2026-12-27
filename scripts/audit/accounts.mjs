@@ -184,7 +184,7 @@ try {
   await page.getByRole("heading",{name:"夜空"}).waitFor();
   await page.locator(".wordmark").tap();
   await path("/");
-  await page.locator(".night-motion-toggle").waitFor();
+  await page.locator(".night-home[data-motion-paused]").waitFor({state:"attached"});
   await page.locator(".account-menu summary").tap();
   await page.locator(".popover-user-name").filter({hasText:"夜空"}).waitFor();
   await page.locator(".account-menu a[href='/account/settings']").tap();

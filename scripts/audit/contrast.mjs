@@ -16,7 +16,7 @@ try {
       const page = await browser.newPage(screen(w,h));
       await page.addInitScript(() => sessionStorage.setItem("dae-motion-paused","1"));
       await page.goto(root);
-      await page.locator(".night-motion-toggle").filter({ hasText: "继续动效" }).waitFor();
+      await page.locator(".night-home[data-motion-paused=true]").waitFor({state:"attached"});
       const fields = await page.evaluate(async () => {
         await document.fonts.ready;
         const items = [], walker = document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
