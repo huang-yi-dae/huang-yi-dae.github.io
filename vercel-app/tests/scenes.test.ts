@@ -21,8 +21,10 @@ describe("published rooms", () => {
     for (const route of ["projects", "writing", "now"]) {
       expect(html).toContain(`href="/${route}"`);
     }
-    expect(html).toContain(`href="mailto:${about.contactEmail}"`);
-    expect(html).toContain(`href="${projects.find(p => p.slug === "gradus")!.live}"`);
+    for (const title of ["作品", "写作", "近况"]) expect(html).toContain(`<strong>${title}</strong>`);
+    expect(html).not.toContain("01 / BUILD");
+    expect(html).not.toContain("DAE · PERSONAL SPACE");
+    expect(html).not.toContain("night-contact");
     expect(html).toContain('data-legacy-about="/now"');
     expect(html).toContain('class="night-motion-toggle" type="button" hidden');
     expect(html).not.toContain("pet-head");
@@ -81,6 +83,11 @@ describe("public Next documents", () => {
     expect(html.includes("/scene-assets/night.webp")).toBe(kind === "home");
     expect(html).toContain("initAccountMenu");
     expect(html).toContain('class="skip-link"');
+    expect(html).toContain('class="wordmark" href="/">Dae</a>');
+    const footer = html.match(/<footer[^>]*>(.*?)<\/footer>/s)![1];
+    expect(footer.match(/<a /g)).toHaveLength(2);
+    expect(footer).toContain(`mailto:${about.contactEmail}`);
+    expect(footer).toContain("https://github.com/huang-yi-dae");
     expect(html).toContain('name="color-scheme" content="dark"');
     expect(html).toContain('name="theme-color" content="' + (kind === "home" ? "#07122d" : "#0c1627") + '"');
     expect(html.match(/<h1>/g)).toHaveLength(1);

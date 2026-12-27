@@ -10,18 +10,17 @@ const art = {
  now: `<svg viewBox="0 0 500 410" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M54 344Q263 339 455 349" stroke="#8f7962" stroke-width="2" stroke-linecap="round"/><g transform="rotate(-5 220 225)"><rect x="111" y="82" width="250" height="257" rx="12" fill="#201a2d" opacity=".27" transform="translate(7 8)"/><rect x="111" y="82" width="250" height="257" rx="12" fill="#332d3d" stroke="#a28970" stroke-width="2.4"/><path d="M111 133H361V98Q361 82 345 82H127Q111 82 111 98Z" fill="#8f6b4e"/><path d="M155 93V72M208 93V72M262 93V72M315 93V72" stroke="#ceb18a" stroke-width="6" stroke-linecap="round"/><path d="M134 156H338M134 198H338M134 240H338M134 282H338M175 156V324M216 156V324M257 156V324M298 156V324" stroke="#84778c" stroke-width="1.6"/><path d="M149 175L155 183L166 169M190 217L196 225L207 210M271 260L277 268L288 253" stroke="#9cbda0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="319" cy="304" r="15" stroke="#e7aa85" stroke-width="2.5"/><path d="M147 111H324" stroke="#fff1d7" stroke-width="2" stroke-dasharray="13 5"/></g><g transform="rotate(10 358 259)"><rect x="300" y="200" width="145" height="105" rx="5" fill="#49394f" stroke="#a48cac" stroke-width="1.5"/><rect x="339" y="190" width="61" height="20" rx="2" fill="#aa8960" opacity=".85"/><path d="M318 227H425M318 245H403M318 264H426M318 282H390" stroke="#baabd1" stroke-width="2" stroke-linecap="round"/><path d="M320 226L325 231L335 221" stroke="#d6c3e2" stroke-width="2.6"/></g><g transform="rotate(-18 78 268)"><path d="M70 212H80V324L75 338L70 324Z" fill="#ad745b" stroke="#7b5e4c" stroke-width="1.5"/><path d="M70 324L75 338L80 324" fill="#e7ca96"/></g><path d="M390 94Q410 67 431 94M410 73V52" stroke="#bfa971" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 5"/><circle cx="410" cy="104" r="24" fill="#b18d56" opacity=".66"/></svg>`
 };
 const sceneMeta = {
-  writing: ["02", "Writing", "思考与笔记", "关于学习如何发生、行动如何延续，以及我在技术学习中留下的解释。"],
-  projects: ["01", "Projects", "作品", "把想法变成可以打开、使用和验证的东西。"],
-  now: ["03", "Now", "正在做的事", "我正在学习、构建和探索的方向。"]
+  writing: ["思考与笔记", "关于学习如何发生、行动如何延续，以及我在技术学习中留下的解释。"],
+  projects: ["作品", "把想法变成可以打开、使用和验证的东西。"],
+  now: ["正在做的事", "我正在学习、构建和探索的方向。"]
 };
 
-function home({ projects, about, updated, links }) {
+function home({ links }) {
   const page = key => escape(links[key]);
-  const gradus = projects.find(project => project.slug === "gradus");
   const destinations = [
-    ["projects", "01 / BUILD", "作品"],
-    ["writing", "02 / THINK", "思考与笔记"],
-    ["now", "03 / NOW", "正在做的事"]
+    ["projects", "作品"],
+    ["writing", "写作"],
+    ["now", "近况"]
   ];
   return `<section class="scene-page night-home" data-scene="night"
       data-legacy-projects="${page("projects")}" data-legacy-writing="${page("writing")}" data-legacy-about="${page("now")}">
@@ -29,23 +28,14 @@ function home({ projects, about, updated, links }) {
     <div class="night-shade" aria-hidden="true"></div><div class="night-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="night-inner">
       <div class="night-copy">
-        <p class="scene-kicker"><span></span> DAE · PERSONAL SPACE</p>
-        <p class="night-identity">黄毅（Dae） · 中国矿业大学 大三 · Agent infra</p>
+        <p class="night-identity">黄毅 · Agent Infra</p>
         <h1>一些还在<br>变成现实的想法。</h1>
-        <p class="night-intro">我把学习、思考与行动里容易断掉的那一步，<br class="desktop-break">做成能亲手体验的 AI 系统。</p>
-        <p class="night-status"><span></span> 2027 春 / 夏实习求职中 · 上海 / 杭州 / 苏州</p>
         <nav class="night-destinations" aria-label="探索个人空间">
-          ${destinations.map(([key, index, label]) => `<a href="${page(key)}"><small>${index}</small><strong>${label} <i aria-hidden="true">↗</i></strong></a>`).join("")}
+          ${destinations.map(([key, label]) => `<a href="${page(key)}"><strong>${label}</strong></a>`).join("")}
         </nav>
-        <div class="night-contact">
-          ${gradus?.live ? external(gradus.live, "体验 Gradus") : ""}
-          <a class="scene-link" href="mailto:${escape(about.contactEmail)}"><span>发邮件</span> <span aria-hidden="true">↗</span></a>
-        </div>
       </div>
       <div class="night-bottom">
-        <div class="scene-index" aria-hidden="true"><span>00</span> / 03 <i></i> ${escape(updated)}</div>
         <button class="night-motion-toggle" type="button" hidden><span aria-hidden="true">Ⅱ</span><span>暂停动效</span></button>
-        <div class="night-caption" aria-hidden="true"><span class="caption-star">✧</span><span>FIELD NOTES<br><small>夜色里的片刻</small></span></div>
       </div>
     </div>
   </section>`;
@@ -117,15 +107,13 @@ function now({ about, updated }) {
 
 export function renderScene(kind, data) {
   if (kind === "home") return home(data);
-  const [n, en, title, description] = sceneMeta[kind];
+  const [title, description] = sceneMeta[kind];
   const renderContent = { writing, projects, now }[kind];
   return `<section class="scene-page room-scene room-${kind}" data-scene="${kind}">
     <div class="room-inner">
       <div class="room-copy">
-        <p class="scene-kicker"><span></span> ${n} / ${en.toUpperCase()}</p>
         <h1>${title}</h1><p class="room-description">${description}</p>
         <div class="room-art">${art[kind]}</div>
-        <div class="room-label" aria-hidden="true"><span>DAE'S FIELD NOTES</span><span>${n} / 03</span></div>
       </div>
       ${renderContent(data)}
     </div>

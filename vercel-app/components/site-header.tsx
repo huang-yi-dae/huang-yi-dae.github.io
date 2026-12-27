@@ -7,11 +7,11 @@ export default function SiteHeader() {
   const path = usePathname();
   return (
     <header className="site-header">
-      <a className="wordmark" href="/">黄毅 Dae</a>
+      <a className="wordmark" href="/">Dae</a>
       <nav aria-label="主导航">
-        <a href="/projects" aria-current={path === "/projects" ? "page" : undefined}>Projects</a>
-        <a href="/writing" aria-current={path.startsWith("/writing") ? "page" : undefined}>Writing</a>
-        <a href="/now" aria-current={path === "/now" ? "page" : undefined}>Now</a>
+        <a href="/projects" aria-current={path === "/projects" ? "page" : undefined}>作品</a>
+        <a href="/writing" aria-current={path.startsWith("/writing") ? "page" : undefined}>写作</a>
+        <a href="/now" aria-current={path === "/now" ? "page" : undefined}>近况</a>
         <AccountMenu />
       </nav>
     </header>

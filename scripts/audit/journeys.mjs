@@ -42,7 +42,7 @@ async function verify(stack, root, width) {
     }
   };
   const navigate = async name => {
-    await activate(page.locator("header nav > a").filter({hasText: new RegExp(name,"i")}));
+    await activate(page.locator("header nav > a").filter({hasText: { projects: "作品", writing: "写作", now: "近况" }[name]}));
     await verifyPage(name);
   };
   try {
@@ -50,7 +50,7 @@ async function verify(stack, root, width) {
     await verifyPage("home");
     assert.equal(requestLog.filter(s=>s.includes("/api/")).length,0);
     const links = await page.locator("footer a").evaluateAll(els=>els.map(el=>el.href));
-    for (const href of ["mailto:" + about.contactEmail,"https://github.com/huang-yi-dae","https://afdian.com/a/baobaodae"]) assert.ok(links.includes(href));
+    assert.deepEqual(links, ["mailto:" + about.contactEmail,"https://github.com/huang-yi-dae"]);
     if (!touch) {
       await page.keyboard.press("Tab");
       await focusIs(".skip-link");

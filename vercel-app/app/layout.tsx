@@ -24,8 +24,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <footer className="site-footer">
           <a href={`mailto:${about.contactEmail}`}>{about.contactEmail}</a>
           <a href="https://github.com/huang-yi-dae" rel="me noopener noreferrer">GitHub</a>
-          <a href="/rss.xml">RSS</a>
-          <a href="https://afdian.com/a/baobaodae" rel="noopener noreferrer">数字工具包 · 爱发电</a>
         </footer>
       </body>
     </html>

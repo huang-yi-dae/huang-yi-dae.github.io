@@ -28,8 +28,8 @@ function inspect() {
   if (panel.left < -1 || panel.right > innerWidth + 1) errors.push("account width");
   const scene = document.querySelector(".night-home");
   if (scene) {
-    const date = box(scene.querySelector(".scene-index")), toggle = box(scene.querySelector(".night-motion-toggle"));
-    if (date.right > toggle.left && date.bottom > toggle.top && date.top < toggle.bottom) errors.push("toggle overlap");
+    const date = box(scene.querySelector(".night-destinations")), toggle = box(scene.querySelector(".night-motion-toggle"));
+    if (date.right > toggle.left && date.bottom > toggle.top && date.top < toggle.bottom) errors.push("navigation/toggle overlap");
   }
   return errors.slice(0,6);
 }
