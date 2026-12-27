@@ -30,8 +30,6 @@ function inspect() {
   if (scene) {
     const date = box(scene.querySelector(".scene-index")), toggle = box(scene.querySelector(".night-motion-toggle"));
     if (date.right > toggle.left && date.bottom > toggle.top && date.top < toggle.bottom) errors.push("toggle overlap");
-    const pet = box(scene.querySelector(".pet-head"));
-    if (pet.width && box(scene.querySelector("h1")).top < pet.bottom && box(scene.querySelector("h1")).right > pet.left) errors.push("pet overlap");
   }
   return errors.slice(0,6);
 }

@@ -34,7 +34,7 @@ node scripts/audit/lifecycle.mjs
 - 运行 `node scripts/audit/accounts.mjs` 前先构建 Next，确保本机 4222 端口空闲。脚本启动仅监听本机的独立进程，清空数据库与邮件配置、使用临时密钥和内存存储，只在该进程注册一次性测试账户。测试注册、设置、收藏、退出、登录、重置和失败反馈，不保存账户、验证码或表单截图。请勿将此流程改为针对生产站点运行。
 - `node scripts/audit/journeys.mjs` 走首页键盘与触摸导航、作品说明、近况、旧地址、前进后退。关闭 JS 后独立按源文逐项核对链接、锚点、推荐文章、订阅、站点地图和 404。
 - `FULL=1 node scripts/audit/reflow.mjs` 在 11 种窗口下，以根字号 100% 和 200% 复查全部文章、公开场景和表单。未设置 `FULL` 时取两篇代表文章。
-- `node scripts/audit/contrast.mjs` 使用 Chromium 截取暂停状态下的首页和隐藏字形填充后的同一画面，比较实际字形所在位置背景与 CSS 前景的相对亮度。跳过弹层、隐藏的文本和摸头图标。结果只涵盖采样的窗口与状态。
+- `node scripts/audit/contrast.mjs` 使用 Chromium 截取暂停状态下的首页和隐藏字形填充后的同一画面，比较实际字形所在位置背景与 CSS 前景的相对亮度。跳过弹层及隐藏的文本。结果只涵盖采样的窗口与状态。
 - `npx --no-install vitest run scripts/audit/storage.test.mjs` 在独立内存 PostgreSQL 中依次加载仓库迁移并调用真实数据访问层。通过 Vitest 将 Neon 客户端替换为本机参数化查询，检查 UUID 关联、资料更新、月度修改限制与两个测试账户间的收藏隔离。无需数据库连接，测试数据随进程销毁。
 
 ### Lighthouse 与触控测量
@@ -47,4 +47,4 @@ RESULTS=touch-timing.json node scripts/audit/touch.mjs
 
 仅需在测试目录临时安装 Lighthouse。使用上述本地 Next 生产构建。可设置 `NEXT_URL` 指向独立的本地基线，`CHROMIUM_PATH` 指向同一 Chromium。两版分别保存到不同文件。Lighthouse 脚本启用 SwiftShader，以保证无独显的测试机能展示真实动效。默认按仓库工作流的两条路径交替各跑三遍。临时诊断可选 `RUNS=2 ROUTES=home TRACE=1`，时间线仅留在本机。记录移动预设、性能、可访问性和资源，勿与四倍 CPU 实际限速脚本的长任务超额混用。
 
-触控脚本等动画开始后，每轮依次测试摸头、打开和关闭菜单、暂停、恢复、再次摸头。记录 click 事件时间戳至捕获回调和第二次帧回调的差值。该值未覆盖触摸开始到 click 之间的手势处理及屏幕呈现。
+触控脚本等动画开始后，每轮依次测试打开和关闭菜单、暂停、恢复。记录 click 事件时间戳至捕获回调和第二次帧回调的差值。该值未覆盖触摸开始到 click 之间的手势处理及屏幕呈现。

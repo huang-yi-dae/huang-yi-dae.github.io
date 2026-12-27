@@ -54,7 +54,7 @@ try {
           Object.assign(r, await page.evaluate(() => {
             const all = sel => [...document.querySelectorAll(sel)];
             const box = e => { const b = e.getBoundingClientRect(); return [b.x,b.y,b.width,b.height].map(Math.round); };
-            const shapes = ["header", ".night-copy", ".pet-head",".night-destinations",".night-motion-toggle",".scene-index",".scene-content",".article-toc","footer"];
+            const shapes = ["header", ".night-copy", ".night-destinations",".night-motion-toggle",".scene-index",".scene-content",".article-toc","footer"];
             const boxes = Object.fromEntries(shapes.flatMap(sel => {
               const item = document.querySelector(sel);
               return item ? [[sel, box(item)]] : [];

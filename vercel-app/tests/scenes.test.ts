@@ -25,7 +25,8 @@ describe("published rooms", () => {
     expect(html).toContain(`href="${projects.find(p => p.slug === "gradus")!.live}"`);
     expect(html).toContain('data-legacy-about="/now"');
     expect(html).toContain('class="night-motion-toggle" type="button" hidden');
-    expect(html).toContain('class="pet-head" type="button"');
+    expect(html).not.toContain("pet-head");
+    expect(html).not.toContain("pet-feedback");
   });
 
   it("links every article once on both publishing targets", () => {
@@ -80,6 +81,8 @@ describe("public Next documents", () => {
     expect(html.includes("/scene-assets/night.webp")).toBe(kind === "home");
     expect(html).toContain("initAccountMenu");
     expect(html).toContain('class="skip-link"');
+    expect(html).toContain('name="color-scheme" content="dark"');
+    expect(html).toContain('name="theme-color" content="' + (kind === "home" ? "#07122d" : "#0c1627") + '"');
     expect(html.match(/<h1>/g)).toHaveLength(1);
   });
 });

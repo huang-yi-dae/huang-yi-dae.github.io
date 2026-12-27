@@ -14,7 +14,7 @@ const fragment = `
   uniform sampler2D portrait;
   uniform sampler2D eyelid;
   uniform vec4 hair;
-  uniform vec3 gesture;
+  uniform vec2 motion;
   float area(vec2 point, vec2 center, vec2 radii) {
     return 1. - smoothstep(.25,1.,length((point-center)/radii));
   }
@@ -24,18 +24,17 @@ const fragment = `
     float right = area(p, vec2(1496.,450.), vec2(95.,115.));
     float left = area(p, vec2(1152.,450.), vec2(75.,90.));
     float shoulder = area(p, vec2(1440.,734.), vec2(230.,225.));
-    float head = area(p, vec2(1348.,330.), vec2(265.,208.));
     p.x += (right*2.1 + left*1.5)*hair.x + crown*hair.y;
-    p.y += crown*hair.z + right*hair.w + shoulder*gesture.x - head*gesture.y;
+    p.y += crown*hair.z + right*hair.w + shoulder*motion.x;
 
     float mask = max(max(crown, right), max(left, shoulder));
-    float opacity = smoothstep(0., .14, max(mask, head*gesture.y));
+    float opacity = smoothstep(0., .14, mask);
     vec3 color = texture2D(portrait, (p-crop.xy)/crop.zw).rgb * opacity;
-    if (gesture.z > 0.) {
+    if (motion.y > 0.) {
       vec2 uv = (p-vec2(1255.,297.))/vec2(90.,75.);
       float inside = step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
       vec4 closed = texture2D(eyelid, clamp(uv,0.,1.));
-      float alpha = closed.a * inside * gesture.z;
+      float alpha = closed.a * inside * motion.y;
       color = mix(color, closed.rgb, alpha);
       opacity = mix(opacity, 1., alpha);
     }
@@ -48,16 +47,14 @@ function smooth(a, b, t) {
 }
 
 // Compute wind, breathing and blink curves just once per frame.
-export function poses(time, sinceTouch) {
+export function poses(time) {
   const wind = Math.sin(time * .93 + .4);
-  const pet = smooth(0, .12, sinceTouch) * (1 - smooth(.73, 1.16, sinceTouch));
   const phase = (time + 3.7) % 7.9;
   const blink = smooth(0, .09, phase) * (1 - smooth(.12, .27, phase));
-  const petBlink = smooth(0, .13, sinceTouch) * (1 - smooth(.68, .94, sinceTouch));
   return [
-    wind, wind * .85 + pet * Math.sin(sinceTouch * 13) * 1.9,
+    wind, wind * .85,
     .8 * Math.sin(time * 1.14), .65 * Math.sin(time * .8 + 1),
-    2.3 * Math.sin(time * 1.32), pet * 2.2, Math.max(blink, petBlink)
+    2.3 * Math.sin(time * 1.32), blink
   ];
 }
 
@@ -123,17 +120,17 @@ export function createCharacter(gl, base, blink) {
     texture(base.image, 0, "portrait");
     texture(blink, 1, "eyelid");
     if (gl.getError() !== gl.NO_ERROR) throw new Error("Texture upload failed");
-    const view = uniform("view"), hair = uniform("hair"), gesture = uniform("gesture");
+    const view = uniform("view"), hair = uniform("hair"), motion = uniform("motion");
     return {
       dispose,
       resize(bounds) {
         gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
         gl.uniform4fv(view, bounds);
       },
-      draw(time, sinceTouch) {
-        const [wind, topX, topY, rightY, breath, pet, blink] = poses(time, sinceTouch);
+      draw(time) {
+        const [wind, topX, topY, rightY, breath, blink] = poses(time);
         gl.uniform4f(hair, wind, topX, topY, rightY);
-        gl.uniform3f(gesture, breath, pet, blink);
+        gl.uniform2f(motion, breath, blink);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
     };

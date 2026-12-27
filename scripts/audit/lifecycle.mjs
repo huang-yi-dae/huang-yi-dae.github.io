@@ -47,7 +47,7 @@ async function verify(root, mode) {
   await page.addInitScript(probe, mode);
   if (mode === "no-blink") await page.route("**/blink-eye.png", route => route.abort());
   if (mode === "no-portrait") await page.route("**/night.webp", route => route.abort());
-  const toggle = page.locator(".night-motion-toggle"), pet = page.locator(".pet-head");
+  const toggle = page.locator(".night-motion-toggle");
   const started = () => page.waitForSelector("[data-motion-running] canvas[data-character-motion]");
   const stopped = async () => {
     await page.waitForFunction(() => !document.querySelector("[data-motion-running]"));
@@ -59,6 +59,7 @@ async function verify(root, mode) {
   try {
     await page.goto(root);
     assert.equal(await page.locator(".night-destinations a").count(), 3);
+    assert.equal(await page.locator(".pet-head,.pet-feedback").count(),0);
     assert.ok(await page.locator("h1").isVisible());
     if (mode === "no-js") {
       assert.ok(await toggle.isHidden());
@@ -69,7 +70,6 @@ async function verify(root, mode) {
       await stopped();
       assert.ok(await toggle.isDisabled());
       if (mode === "no-gl") assert.ok(!requests.includes("/scene-assets/blink-eye.png"));
-      if (mode === "no-portrait") assert.ok(await pet.isHidden());
     } else {
       if (mode === "reduce" || mode === "stored") {
         await toggle.waitFor();
@@ -82,9 +82,14 @@ async function verify(root, mode) {
       await started();
       assert.equal(await page.evaluate(() => window.testMotion.contexts), 1);
       assert.ok(!requests.includes("/api/auth/me"));
-      if (mobile) await pet.tap();
-      else { await pet.focus(); await page.keyboard.press("Space"); }
-      assert.match(await page.locator(".pet-feedback").textContent(), /闭上/);
+      const art = page.locator(".night-image");
+      const before = await art.evaluate(el => ({ transform: getComputedStyle(el).transform, style: el.style.cssText }));
+      if (mobile) await page.touchscreen.tap(300,155);
+      else { await page.mouse.move(1100,250); await page.mouse.move(1200,280); }
+      await page.waitForTimeout(160);
+      const after = await art.evaluate(el => ({ transform: getComputedStyle(el).transform, style: el.style.cssText }));
+      assert.deepEqual(after,before);
+      await started();
       if (mode === "normal") {
         await page.emulateMedia({ reducedMotion: "reduce" });
         await stopped();

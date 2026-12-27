@@ -14,8 +14,8 @@ export function shell({ title, description, body, contact, scripts, primary = fa
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="${scene && pagePath === "/" ? "#07122d" : "#f7f3e8"}">
-  <meta name="color-scheme" content="${scene && pagePath === "/" ? "dark" : "light"}">
+  <meta name="theme-color" content="${scene ? (home ? "#07122d" : "#0c1627") : "#f7f3e8"}">
+  <meta name="color-scheme" content="${scene ? "dark" : "light"}">
   <meta name="description" content="${escapeHtml(description)}">
   <link rel="canonical" href="${SITE}${pagePath}">
   <meta property="og:site_name" content="黄毅 · Dae">
@@ -30,7 +30,7 @@ export function shell({ title, description, body, contact, scripts, primary = fa
   <title>${escapeHtml(title)}</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   ${home ? '<link rel="preload" as="image" href="/scene-assets/night.webp" fetchpriority="high">' : ""}
-  ${styles ? `<style>${styles}</style>` : `<link rel="stylesheet" href="${base}${css}.css">`}
+  ${styles ? `<style>${styles}</style>` : `<link rel="stylesheet" href="${base}${css}.css${scene ? "?v=ambient-20261228" : ""}">`}
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>

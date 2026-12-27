@@ -27,7 +27,7 @@ function shell(options) {
   const scripts = `
   <script>${bindDisclosure.toString()}; bindDisclosure(document.querySelector(".account-menu"));</script>
   ${article ? '<script>(' + initArticleToc.toString() + ')(document,bindDisclosure);</script>'
-    : home ? '<script type="module">import { initSceneEffects } from "/scene-assets/scene-effects.mjs"; initSceneEffects(document.querySelector(".night-home"));</script>'
+    : home ? '<script type="module">import { initSceneEffects } from "/scene-assets/scene-effects.mjs?v=ambient-20261228"; initSceneEffects(document.querySelector(".night-home"));</script>'
     : scene ? '<script>(' + initRoom.toString() + ')(document.querySelector(".room-scene"));</script>' : ""}`;
   return documentFrame({ ...options, contact: about.contactEmail, scripts });
 }

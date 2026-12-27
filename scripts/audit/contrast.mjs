@@ -23,7 +23,7 @@ try {
         let node;
         while ((node = walker.nextNode())) {
           const el = node.parentElement;
-          if (!node.textContent.trim() || el.closest("script, style, .skip-link, .sr-only, .account-popover, .pet-head")) continue;
+          if (!node.textContent.trim() || el.closest("script, style, .skip-link, .sr-only, .account-popover")) continue;
           const range = document.createRange();
           range.selectNodeContents(node);
           const css = getComputedStyle(el);

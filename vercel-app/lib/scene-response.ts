@@ -34,7 +34,7 @@ export function sceneResponse(kind: keyof typeof meta) {
     initAccountMenu(document.querySelector(".account-menu"));
     ${home ? "" : 'initRoom(document.querySelector(".room-scene"));'}
   </script>${home ? `<script type="module">
-    import { initSceneEffects } from "/scene-assets/scene-effects.mjs";
+    import { initSceneEffects } from "/scene-assets/scene-effects.mjs?v=ambient-20261228";
     initSceneEffects(document.querySelector(".night-home"));
   </script>` : ""}`;
 
