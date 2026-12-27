@@ -3,7 +3,7 @@ import { escapeHtml } from "./markdown.mjs";
 
 const SITE = "https://baobaodae.dpdns.org";
 
-export function shell({ title, description, body, contact, scripts, primary = false, styles = "", article = false, scene = false, path: pagePath = "/" }) {
+export function shell({ title, description, body, contact, scripts, primary = false, styles = "", article = false, published = "", scene = false, path: pagePath = "/" }) {
   const base = primary || pagePath === "/" ? "/" : "../";
   const end = primary ? "" : "/";
   const home = scene && pagePath === "/";
@@ -23,6 +23,7 @@ export function shell({ title, description, body, contact, scripts, primary = fa
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:url" content="${SITE}${pagePath}">
   <meta property="og:type" content="${article ? "article" : "website"}">
+  ${article && published ? `<meta property="article:published_time" content="${escapeHtml(published)}">` : ""}
   <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(description)}">
   <link rel="alternate" type="application/rss+xml" href="${SITE}/rss.xml">
@@ -37,7 +38,7 @@ export function shell({ title, description, body, contact, scripts, primary = fa
     <details class="account-menu" id="account-menu-details">${menuContent(primary, SITE)}</details>
   </nav></header>
   ${body}
-  <footer class="site-footer"><a href="mailto:${escapeHtml(contact)}">${escapeHtml(contact)}</a><a href="https://github.com/huang-yi-dae">GitHub</a><a href="${primary ? "" : SITE}/rss.xml">RSS</a><a href="https://afdian.com/a/baobaodae">数字工具包 · 爱发电</a></footer>
+  <footer class="site-footer"><a href="mailto:${escapeHtml(contact)}">${escapeHtml(contact)}</a><a rel="me" href="https://github.com/huang-yi-dae">GitHub</a><a href="${primary ? "" : SITE}/rss.xml">RSS</a><a href="https://afdian.com/a/baobaodae">数字工具包 · 爱发电</a></footer>
   ${scripts}
 </body>
 </html>`;

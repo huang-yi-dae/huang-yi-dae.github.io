@@ -14,30 +14,28 @@
   min-width: 0; width: 100%; min-height: 46px; padding: 10px 12px;
   border: 1px solid #827d70; border-radius: 6px; background: #fffdf7; font-weight: 400;
 }
-.shell button, .article-top-nav button {
+.shell button {
   display: inline-flex; align-items: center; justify-content: center;
   width: fit-content; min-height: 44px; max-width: 100%; border: 0;
   border-radius: 6px; background: #24352a; color: #fff; padding: 9px 16px;
   transition: background var(--motion-fast);
 }
 .shell a { display: inline-flex; align-items: center; min-height: 44px; }
-.shell button:disabled, .article-top-nav button:disabled { background: #526457; }
+.shell button:disabled { background: #526457; }
 .shell [role="alert"] { color: #8e301f; }
 .shell [role="status"] { color: #31583f; }
 @media (hover:hover) {
-  .shell button:enabled:hover, .article-top-nav button:enabled:hover { background: var(--ink); }
+  .shell button:enabled:hover { background: var(--ink); }
 }
 .auth-shell { max-width: 430px; }
 .shell small { color: var(--muted); font-weight: 400; }
 .shell form p { margin: 0; }
-.shell form p:empty, .article-favorite p:empty { display: none; }
+.shell form p:empty { display: none; }
 .shell form > button[type="submit"] { width: 100%; }
 .verification-row, .auth-links { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 12px; }
 .verification-row label { min-width: 0; flex: 1 1 8em; }
 .verification-row button { min-width: 7.25em; min-height: 46px; background: transparent; border: 1px solid #526457; color: #24352a; }
 .auth-links { justify-content: space-between; margin-block: 16px; }
-.article-favorite { min-width: 0; max-width: 100%; }
-.article-favorite button { min-width: min(100%,7.25em); }
 @media (hover:hover) {
   .verification-row button:enabled:hover { background: #e4ebdd; }
 }

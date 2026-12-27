@@ -1,11 +1,12 @@
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { initArticleToc } from "../vercel-app/lib/article-toc.mjs";
+import { initArticleToc } from "../vercel-app/public/scene-assets/article-toc.mjs";
+import { articleBody } from "../vercel-app/lib/article-document.mjs";
 import { renderScene } from "../vercel-app/lib/scene-pages.mjs";
 import { bindDisclosure, initRoom } from "../vercel-app/public/scene-assets/navigation.mjs";
 import { shell as documentFrame } from "../vercel-app/lib/document.mjs";
 
-import { renderMarkdown, escapeHtml } from "../vercel-app/lib/markdown.mjs";
+import { renderMarkdown } from "../vercel-app/lib/markdown.mjs";
 
 const root = process.cwd();
 const contentDir = path.join(root, "content", "writing");
@@ -18,7 +19,7 @@ const math = JSON.parse(await readFile(path.join(root, "content", "math-rendered
 const SITE = "https://baobaodae.dpdns.org";
 const fmtDate = (iso) => String(iso).slice(0,7).replace("-",".");
 
-const articleMeta = Object.fromEntries(posts.map((p)=>[p.slug,{title:p.title,category:p.tag,date:fmtDate(p.date),lang:p.lang,featured:p.featured,series:p.series}]));
+const articleMeta = Object.fromEntries(posts.map((p)=>[p.slug,{title:p.title,category:p.tag,date:fmtDate(p.date),published:p.date,lang:p.lang,featured:p.featured,series:p.series}]));
 
 function shell(options) {
   const { article, scene } = options;
@@ -40,7 +41,7 @@ async function build() {
     if (!source.trim()) throw new Error(`Missing article text for ${slug}`);
     const meta = articleMeta[slug];
     const html = renderMarkdown(source, { staticSite: true, lang: meta.lang, math, figures });
-    articles.push({ slug, ...meta, html });
+    articles.push({ slug, ...meta, contentHtml: html });
   }
 
   for (const article of articles) {
@@ -52,12 +53,8 @@ async function build() {
       : [];
     const suggested = [...related, ...fallback].slice(0, 3);
 
-    const relatedHtml = suggested.length > 0
-      ? `<section class="related-articles" id="related-articles"><p class="eyebrow">Related Articles</p><h2>相关阅读</h2><div class="related-grid">${suggested.map((item) => `<a class="related-card" href="${item.slug}.html"><span data-category="${escapeHtml(item.category)}">${item.category}</span><h3>${escapeHtml(item.title)}</h3><small>${item.date}</small></a>`).join("")}</div></section>`
-      : "";
-
-    const articleBody = `<main id="main" tabindex="-1" class="article-wrap"><div class="article-top-nav"><a class="back-link" href="./">← 返回文章列表</a><a class="favorite-link" href="${SITE}/writing/${article.slug}">前往主站收藏</a></div><article class="article"><p class="eyebrow"><span data-category="${escapeHtml(article.category)}">${escapeHtml(article.category)}</span>${article.date ? ` · ${article.date}` : ""}</p><h1${article.lang ? ` lang="${article.lang}"` : ""}>${escapeHtml(article.title)}</h1><div class="article-content" lang="${article.lang || "zh-CN"}">${article.html}</div></article>${relatedHtml}</main>`;
-    await writeFile(path.join(outputDir, "writing", `${article.slug}.html`), shell({ title: `${article.title} · 黄毅 Dae`, description: article.title, body: articleBody, article: true, path: `/writing/${article.slug}` }));
+    const body = articleBody(article, suggested, { site: SITE });
+    await writeFile(path.join(outputDir, "writing", `${article.slug}.html`), shell({ title: `${article.title} · 黄毅 Dae`, description: article.title, body, published: article.published, article: true, path: `/writing/${article.slug}` }));
   }
 
   const updated = new Date().toISOString().slice(0,10);

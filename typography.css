@@ -12,6 +12,20 @@
 .article-top-nav [role="status"] { margin: .5em 0 0; font-size: .875rem; }
 .back-link, .favorite-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 .favorite-link { font-size: .875rem; }
+.article-favorite { min-width: 0; max-width: 100%; }
+.article-favorite button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: min(100%,7.25em); width: fit-content; min-height: 44px; max-width: 100%; border: 0;
+  border-radius: 6px; background: #24352a; color: #fff; padding: 9px 16px;
+  transition: background var(--motion-fast);
+}
+.article-favorite button:disabled { background: #526457; }
+@media (hover:hover) {
+  .article-favorite button:enabled:hover { background: var(--ink); }
+}
+@media (scripting:none) {
+  .article-favorite { display: none; }
+}
 .article { margin-top: 2rem; }
 .article .eyebrow { color: var(--muted); font-weight: 500; }
 .article .eyebrow span { display: inline-block; padding: 3px 7px; border-radius: 4px; font-weight: 600; background: #f4deaf; color: #6f411b; }

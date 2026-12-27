@@ -35,3 +35,4 @@ node scripts/audit/lifecycle.mjs
 - `node scripts/audit/journeys.mjs` 走首页键盘与触摸导航、作品说明、近况、旧地址、前进后退。关闭 JS 后独立按源文逐项核对链接、锚点、推荐文章、订阅、站点地图和 404。
 - `FULL=1 node scripts/audit/reflow.mjs` 在 11 种窗口下，以根字号 100% 和 200% 复查全部文章、公开场景和表单。未设置 `FULL` 时取两篇代表文章。
 - `node scripts/audit/contrast.mjs` 使用 Chromium 截取暂停状态下的首页和隐藏字形填充后的同一画面，比较实际字形所在位置背景与 CSS 前景的相对亮度。跳过弹层、隐藏的文本和摸头图标。结果只涵盖采样的窗口与状态。
+- `npx --no-install vitest run scripts/audit/storage.test.mjs` 在独立内存 PostgreSQL 中依次加载仓库迁移并调用真实数据访问层。通过 Vitest 将 Neon 客户端替换为本机参数化查询，检查 UUID 关联、资料更新、月度修改限制与两个测试账户间的收藏隔离。无需数据库连接，测试数据随进程销毁。

@@ -27,7 +27,7 @@ export default async function AccountPage() {
       <h2>收藏文章</h2>
       {favorites.length ? <ul>{favorites.map(({ slug }) => (
         <li key={slug}>
-          <Link href={`/writing/${slug}`} prefetch={false}>{posts.find(p => p.slug === slug)?.title || slug}</Link>
+          <a href={`/writing/${slug}`}>{posts.find(p => p.slug === slug)?.title || slug}</a>
         </li>
       ))}</ul> : <p>还没有收藏。去<a href="/writing">文章列表</a>看看。</p>}
     </main>

@@ -64,8 +64,15 @@ async function walk(root, backup, width) {
     await current("#section-5");
     await page.goto(url("agent-fundamentals") + "#section-19");
     await current("#section-19");
-    await page.reload();
-    await current("#section-19");
+    // WebKit can focus the right heading and then restore scrollY to zero.
+    // Check the stable *visual* landing, not only the URL or the current link.
+    for (let i = 0; i < (compact ? 3 : 1); i++) {
+      await page.reload();
+      await current("#section-19");
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+      const top = await page.locator("#section-19").evaluate(el => el.getBoundingClientRect().top);
+      assert.ok(Math.abs(top - 64) < 3, "Reload lost heading, offset " + top);
+    }
 
     const positions = await page.evaluate(async () => {
       const headings = [...document.querySelectorAll(".article-content [id^=section-]")];
