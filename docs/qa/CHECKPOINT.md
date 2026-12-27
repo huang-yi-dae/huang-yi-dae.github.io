@@ -88,6 +88,13 @@
 - 独立试验 Worker 和 OffscreenCanvas，首页 TBT 三次为 4788.5、2443.5、1527 ms，增加一次请求，中位数没有改善，未引入。四倍 CPU 限速下 18 次触控均生效，click 到第二次帧回调中位 52 ms。
 - 正式环境保留 `f233557`。生产发布待明确授权。只继续当前工作分支与预览，不操作主线。
 
+### 7.3 · 最终审核与生产验证
+
+- 已核对工作分支 `cd03a1d` 与本地树 `ef9f6ba`。最终应用 `1619a44` 之后只更新测试与文档。再次抽查两站首页、三个栏目和长文，1440、390、320px 共 [30 组](final-matrix.csv) 均通过。原始内容、图片、联系方式和隐藏范围保持不变。
+- [Lighthouse 对照](lighthouse-diagnostics.csv)与[纹理对照](texture-diagnostics.csv)未证实 WebGL2 直接上传或 2D 画布裁切有稳定收益，保留已验证的局部绘制。首页软件渲染 TBT 中位 2110 ms，仍超过独立的 200 ms 预算。预算、指标定义和原画不变。
+- 完成既定验收后核对主线 `f233557`，安全快进至 [ec7015c](https://github.com/huang-yi-dae/huang-yi-dae.github.io/commit/ec7015c8c9530abe803287320675258f1bbcfdd5)。Vercel 生产域名为 READY，[GitHub Pages 工作流](https://github.com/huang-yi-dae/huang-yi-dae.github.io/actions/runs/52070879856)成功。[49 个公开 URL](production-http.csv) 和 [双域名 4 条键盘与触控路径](production-paths.csv) 均已核验。
+- [中文测试报告](REPORT.md) 收录环境、限制、原始数据、独立复核和发布记录。文档提交沿用完全相同的应用、资源和双端构建配置。
+
 ## 下一步
 
-继续分析首页性能轨迹、保留画面做对照实验。汇总审核、测试与发布前交接材料。
+本轮到此结束，不自动续跑。如另行启动性能复查，优先用实体低端机核对冷启动阶段的交互和首页 TBT。生产账号写入、真实邮件和读屏器尚未实测。

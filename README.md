@@ -34,7 +34,7 @@ npm run build
 npm run dev
 ```
 
-浏览器回归基于生产构建，安装与运行方法见 [测试脚本说明](scripts/audit/README.md)。进度和验收条件见 [迭代检查点](docs/qa/CHECKPOINT.md)。
+浏览器回归基于生产构建，安装与运行方法见 [测试脚本说明](scripts/audit/README.md)。[双站优化测试报告](docs/qa/REPORT.md) 汇总上线版本的实测数据与已知限制，阶段记录见 [迭代检查点](docs/qa/CHECKPOINT.md)。
 
 ## 文档
 

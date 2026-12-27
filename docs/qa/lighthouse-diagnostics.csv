@@ -1,0 +1,14 @@
+series,variant,round,performance,accessibility,lcp_ms,tbt_ms,cls,transfer_B
+webgl2-pairs,released,1,70,100,1221.69,4949,0,104387
+webgl2-pairs,direct-webgl2,1,71,100,1306.62,2770,0,104313
+webgl2-pairs,direct-webgl2,2,71,100,1298.33,2967,0,104313
+webgl2-pairs,released,2,70,100,1299.37,3778.5,0,104387
+webgl2-pairs,released,3,81,100,1282.19,797.5,0,104387
+webgl2-pairs,direct-webgl2,3,71,100,1299.55,2691.5,0,104318
+webgl2-pairs,direct-webgl2,4,72,100,1302.38,2375,0,104313
+webgl2-pairs,released,4,75,100,1298.05,1432.5,0,104387
+browser-default,released,1,71,100,1231.81,2953.5,0,104387
+browser-default,released,2,84,100,1283.68,635,0,104387
+browser-default,released,3,87,100,1365.57,505.39,0,104387
+forced-angle-trace,released,1,68,100,1329.32,6148,0,104387
+forced-angle-trace,released,2,70,100,1295.89,4131,0,104387
