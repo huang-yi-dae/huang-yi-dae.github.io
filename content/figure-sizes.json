@@ -38,5 +38,13 @@
   "/article-assets/step-5-preview-indexer/06_topk_union.png": {
     "width": 1620,
     "height": 756
+  },
+  "/article-assets/agent-loop-design/agent-loop.png": {
+    "width": 2400,
+    "height": 820
+  },
+  "/article-assets/agent-state-management/token-budget.png": {
+    "width": 1920,
+    "height": 204
   }
 }
