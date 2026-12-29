@@ -1,15 +1,26 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { notifyAuthChanged } from "@/lib/auth-events";
+import { useState } from "react";
+import { post } from "@/lib/account-client";
 
 export default function LogoutButton() {
-  const router = useRouter();
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    notifyAuthChanged();
-    router.push("/");
-    router.refresh();
+    if (pending) return;
+    setPending(true);
+    setError("");
+    const result = await post("/api/auth/logout");
+    if (result.ok) window.location.replace("/");
+    else {
+      setPending(false);
+      setError(result.error);
+    }
   }
-  return <button type="button" onClick={logout}>退出登录</button>;
+
+  return <>
+    <button type="button" disabled={pending} onClick={logout}>{pending ? "正在退出…" : "退出登录"}</button>
+    {error && <p role="alert">{error}</p>}
+  </>;
 }

@@ -1,9 +1,8 @@
-import type { Metadata } from "next";
-import ResetPasswordForm from "@/components/reset-password-form";
+import AuthForm from "@/components/sign-in-form";
 import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = pageMetadata({ title: "重置密码", path: "/reset-password" });
+export const metadata = pageMetadata("重置密码", "/reset-password");
 
 export default function ResetPasswordPage() {
-  return <ResetPasswordForm />;
+  return <AuthForm mode="reset-password" />;
 }

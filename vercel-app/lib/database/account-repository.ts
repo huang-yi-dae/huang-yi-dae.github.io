@@ -9,7 +9,20 @@ function database() {
   return neon(url);
 }
 
+function shanghaiMonth(date: Date) {
+  return new Intl.DateTimeFormat("en", { timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit" }).format(date);
+}
+
 export const accountRepository = {
+  async isFavorite(userId: string, slug: string) {
+    const sql = database();
+    if (!sql) return memoryStore.favorites.get(userId)?.has(slug) ?? false;
+    const rows = await sql`select 1 from article_favorites f
+      join profiles p on p.id = f.profile_id
+      where p.auth_user_id = ${userId} and f.article_slug = ${slug} limit 1`;
+    return rows.length > 0;
+  },
+
   async getProfile(authUserId: string) {
     const sql = database();
     if (sql) {
@@ -79,15 +92,23 @@ export const accountRepository = {
         return rows[0];
       } catch (error) {
         if (String(error).includes("profiles_handle_key")) throw new Error("HANDLE_TAKEN");
-        console.warn("[AI Studio] Database connection failed, falling back to in-memory store", error);
+        throw error;
       }
+    }
+    const previous = memoryStore.profiles.get(authUserId);
+    const changed = previous && previous.handle !== profile.handle;
+    if (changed && previous.handleUpdatedAt && shanghaiMonth(previous.handleUpdatedAt) === shanghaiMonth(new Date())) {
+      throw new Error("HANDLE_CHANGE_LIMIT");
+    }
+    for (const other of memoryStore.profiles.values()) {
+      if (other.authUserId !== authUserId && other.handle === profile.handle) throw new Error("HANDLE_TAKEN");
     }
     memoryStore.profiles.set(authUserId, {
       authUserId,
       lastName: profile.lastName,
       nickname: profile.nickname,
       handle: profile.handle,
-      handleUpdatedAt: new Date()
+      handleUpdatedAt: changed ? new Date() : previous?.handleUpdatedAt
     });
     return { userId: authUserId, lastName: profile.lastName, nickname: profile.nickname, handle: profile.handle };
   },
@@ -95,21 +116,17 @@ export const accountRepository = {
   async toggleFavorite(authUserId: string, articleSlug: string) {
     const sql = database();
     if (sql) {
-      try {
-        const profiles = await sql`select id from profiles where auth_user_id = ${authUserId}`;
-        const profile = profiles[0] as { id: string } | undefined;
-        if (!profile) throw new Error("PROFILE_REQUIRED");
+      const profiles = await sql`select id from profiles where auth_user_id = ${authUserId}`;
+      const profile = profiles[0] as { id: string } | undefined;
+      if (!profile) throw new Error("PROFILE_REQUIRED");
 
-        const existing = await sql`select id from article_favorites where profile_id = ${profile.id} and article_slug = ${articleSlug}`;
-        if (existing.length) {
-          await sql`delete from article_favorites where id = ${(existing[0] as { id: string }).id}`;
-          return { favorited: false };
-        }
-        await sql`insert into article_favorites (profile_id, article_slug) values (${profile.id}, ${articleSlug})`;
-        return { favorited: true };
-      } catch (err) {
-        console.warn("[AI Studio] Database connection failed, falling back to in-memory store", err);
+      const existing = await sql`select id from article_favorites where profile_id = ${profile.id} and article_slug = ${articleSlug}`;
+      if (existing.length) {
+        await sql`delete from article_favorites where id = ${(existing[0] as { id: string }).id}`;
+        return { favorited: false };
       }
+      await sql`insert into article_favorites (profile_id, article_slug) values (${profile.id}, ${articleSlug})`;
+      return { favorited: true };
     }
     let favs = memoryStore.favorites.get(authUserId);
     if (!favs) {

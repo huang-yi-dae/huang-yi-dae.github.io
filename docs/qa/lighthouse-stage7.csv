@@ -1,0 +1,7 @@
+version,throttling,route,run,performance,accessibility,fcp_ms,lcp_ms,tbt_ms,cls,speed_index_ms,transfer_B,script_transfer_B,warnings
+13.9.1,simulate,home,1,69,100,782.72,1316.44,5823.5,0,3644.81,104387,8912,0
+13.9.1,simulate,article,1,100,100,771.3,771.3,84.5,0.0002475,808.2,32409,5788,0
+13.9.1,simulate,home,2,72,100,757.98,1207.96,2109.5,0,1010.7,104387,8912,0
+13.9.1,simulate,article,2,99,100,762.35,762.35,92.5,0.0002475,762.35,32409,5788,0
+13.9.1,simulate,home,3,92,100,757.06,1283.12,348,0,757.06,104387,8912,0
+13.9.1,simulate,article,3,100,100,761.96,761.96,30.5,0.0002475,761.96,32409,5788,0

@@ -1,0 +1,50 @@
+{
+  "/article-assets/step-5-preview-indexer/07_bigbird_global_columns.png": {
+    "width": 1620,
+    "height": 954
+  },
+  "/article-assets/step-5-preview-indexer/08_quest.png": {
+    "width": 1620,
+    "height": 810
+  },
+  "/article-assets/step-5-preview-indexer/09_dsa.png": {
+    "width": 1620,
+    "height": 936
+  },
+  "/article-assets/step-5-preview-indexer/10_dsa_indexer_latency.png": {
+    "width": 1620,
+    "height": 936
+  },
+  "/article-assets/step-5-preview-indexer/01_sparse_gqa_groups.png": {
+    "width": 1620,
+    "height": 990
+  },
+  "/article-assets/step-5-preview-indexer/02_token_to_block.png": {
+    "width": 1620,
+    "height": 774
+  },
+  "/article-assets/step-5-preview-indexer/03_key_and_logits.png": {
+    "width": 1332,
+    "height": 189
+  },
+  "/article-assets/step-5-preview-indexer/04_channelwise_pooling.png": {
+    "width": 1332,
+    "height": 297
+  },
+  "/article-assets/step-5-preview-indexer/05_coverage_tradeoff.png": {
+    "width": 1620,
+    "height": 792
+  },
+  "/article-assets/step-5-preview-indexer/06_topk_union.png": {
+    "width": 1620,
+    "height": 756
+  },
+  "/article-assets/agent-loop-design/agent-loop.png": {
+    "width": 2400,
+    "height": 820
+  },
+  "/article-assets/agent-state-management/token-budget.png": {
+    "width": 1920,
+    "height": 204
+  }
+}

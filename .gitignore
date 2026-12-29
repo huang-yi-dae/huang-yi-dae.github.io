@@ -5,3 +5,9 @@ node_modules/
 *.tsbuildinfo
 .env
 .env.local
+/audit-results/
+/measurements.json
+/motion.json
+/lighthouse.json
+/touch-timing.json
+/*.trace

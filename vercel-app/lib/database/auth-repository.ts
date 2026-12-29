@@ -37,7 +37,8 @@ export const authRepository = {
     const sql = database();
     if (sql) {
       try {
-        const rows = await sql`select id, email, name from users where id = ${id}`;
+        const rows = await sql`select u.id, u.email, coalesce(p.nickname, u.name) as name
+          from users u left join profiles p on p.auth_user_id = u.id where u.id = ${id}`;
         return (rows[0] as Omit<User, "passwordHash"> | undefined) ?? null;
       } catch (err) {
         console.warn("[AI Studio] Database connection failed, falling back to in-memory store", err);
@@ -45,7 +46,7 @@ export const authRepository = {
     }
     const user = memoryStore.users.get(id);
     if (!user) return null;
-    return { id: user.id, email: user.email, name: user.name };
+    return { id: user.id, email: user.email, name: memoryStore.profiles.get(id)?.nickname || user.name };
   },
 
   async create(input: { email: string; emailLower: string; passwordHash: string; name: string }) {

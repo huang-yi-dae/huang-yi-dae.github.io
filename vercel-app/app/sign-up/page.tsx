@@ -1,9 +1,8 @@
-import type { Metadata } from "next";
-import SignUpForm from "@/components/sign-up-form";
+import AuthForm from "@/components/sign-in-form";
 import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = pageMetadata({ title: "注册", path: "/sign-up" });
+export const metadata = pageMetadata("注册", "/sign-up");
 
 export default function SignUpPage() {
-  return <SignUpForm />;
+  return <AuthForm mode="register" />;
 }
