@@ -69,7 +69,7 @@ async function verify(root, mode) {
       assert.ok(await toggle.isHidden());
       await page.locator(".account-menu summary").click();
       assert.ok(await page.locator('.account-menu a[href$="/sign-in"]').isVisible());
-    } else if (["no-gl", "no-blink", "no-portrait"].includes(mode)) {
+    } else if (["no-gl", "no-portrait"].includes(mode)) {
       await page.locator(".night-home[data-motion-paused=true]").waitFor({state:"attached"});
       await stopped();
       assert.ok(await toggle.isDisabled());
@@ -137,6 +137,7 @@ async function verify(root, mode) {
       await page.goBack();
       await started();
     }
+    assert.ok(!requests.includes("/scene-assets/blink-eye.png"), "unused eyelid texture must not load");
     assert.deepEqual(errors, []);
     console.log("PASS", root, mode);
   } finally {

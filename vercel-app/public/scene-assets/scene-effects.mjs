@@ -119,17 +119,17 @@ export function initSceneEffects(scene) {
       }
       if (!assets) {
         const portrait = loadImage("night.webp");
-        const [module, image, blink] = await Promise.all([
-          import("./character-motion.mjs?v=ambient-20261228"), portrait, loadImage("blink-eye.png")
+        const [module, image] = await Promise.all([
+          import("./character-motion.mjs?v=wallpaper-20261231"), portrait
         ]);
         if (disposed) return;
         const texture = await module.portraitTexture(image);
         if (disposed) return texture.close?.();
-        assets = [module, texture, blink];
+        assets = [module, texture];
       } else {
         // A separate idle slice keeps texture upload and shader setup away from first paint.
-        const [module, portrait, blink] = assets;
-        renderer = module.createCharacter(gl, portrait, blink);
+        const [module, portrait] = assets;
+        renderer = module.createCharacter(gl, portrait);
         renderer.resize(projection.view);
       }
     } catch {

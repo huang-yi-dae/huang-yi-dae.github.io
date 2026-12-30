@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { projectArtwork } from "../public/scene-assets/scene-effects.mjs";
-import { poses } from "../public/scene-assets/character-motion.mjs";
+import { poses, LOOP_SECONDS } from "../public/scene-assets/character-motion.mjs";
 
 describe("night portrait", () => {
   it.each([
     [1460, 920, .7, 1], [410, 639.6, .83, 2], [340, 442, .83, 3],
     [788, 1044, .7, 1], [1940, 820, .7, 2], [2580, 1100, .7, 1],
-  ])("aligns CSS, the eye texture and hair at %d × %d", (w, h, x, dpr) => {
+  ])("aligns CSS and the portrait hair at %d × %d", (w, h, x, dpr) => {
     const { canvas, buffer, view } = projectArtwork(w, h, x, .5, dpr);
     const scale = Math.max(w / 1672, h / 941);
     const [left, top, width, height] = canvas;
@@ -19,11 +19,18 @@ describe("night portrait", () => {
     expect(buffer[0] * buffer[1]).toBeLessThan(520000);
   });
 
-  it("keeps only the slow, natural breathing, wind and blink", () => {
-    expect(poses(0)[5]).toBe(0);
-    expect(poses(4.3)[5]).toBeCloseTo(1);
-    expect(poses(4.55)[5]).toBe(0);
-    expect(poses(1)).toHaveLength(6);
-    expect(poses(1)[4]).not.toBe(0);
+  it("loops only the hair through a smooth, bounded breeze", () => {
+    expect(poses(0)).toEqual([0, 0, 0, 0]);
+    expect(poses(LOOP_SECONDS)).toEqual(poses(0));
+    expect(poses(1)).toHaveLength(4);
+    expect(poses(2)[0]).toBeCloseTo(1);
+    expect(poses(6)[0]).toBeCloseTo(-1);
+    for (let t = 0; t < LOOP_SECONDS; t += .03) {
+      const pose = poses(t);
+      pose.forEach((value, i) => {
+        expect(Math.abs(value)).toBeLessThanOrEqual(1);
+        expect(poses(t + LOOP_SECONDS)[i]).toBeCloseTo(value, 12);
+      });
+    }
   });
 });

@@ -12,49 +12,36 @@ const fragment = `
   varying vec2 source;
   uniform vec4 crop;
   uniform sampler2D portrait;
-  uniform sampler2D eyelid;
   uniform vec4 hair;
-  uniform vec2 motion;
   float area(vec2 point, vec2 center, vec2 radii) {
     return 1. - smoothstep(.25,1.,length((point-center)/radii));
   }
   void main() {
     vec2 p = source;
-    float crown = area(p, vec2(1280.,208.), vec2(190.,60.));
-    float right = area(p, vec2(1496.,450.), vec2(95.,115.));
-    float left = area(p, vec2(1152.,450.), vec2(75.,90.));
-    float shoulder = area(p, vec2(1440.,734.), vec2(230.,225.));
-    p.x += (right*2.1 + left*1.5)*hair.x + crown*hair.y;
-    p.y += crown*hair.z + right*hair.w + shoulder*motion.x;
-
-    float mask = max(max(crown, right), max(left, shoulder));
+    // The original portrait's eye, cheeks, neck, and clothing stay untouched.
+    // These source-coordinate ellipses cover only loose strands and their edge.
+    float crown = area(p, vec2(1232.,205.), vec2(108.,40.));
+    float fringe = area(p, vec2(1146.,316.), vec2(42.,49.));
+    float left = area(p, vec2(1161.,459.), vec2(36.,65.));
+    float right = area(p, vec2(1526.,429.), vec2(40.,82.));
+    p.x += 2.7*fringe*hair.x + 3.1*left*hair.x + 3.4*right*hair.y + 1.6*crown*hair.y;
+    p.y += 2.2*crown*hair.z + 1.1*fringe*hair.z + 1.2*left*hair.w + 1.8*right*hair.w;
+    float mask = max(max(crown, fringe), max(left, right));
     float opacity = smoothstep(0., .14, mask);
     vec3 color = texture2D(portrait, (p-crop.xy)/crop.zw).rgb * opacity;
-    if (motion.y > 0.) {
-      vec2 uv = (p-vec2(1255.,297.))/vec2(90.,75.);
-      float inside = step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.);
-      vec4 closed = texture2D(eyelid, clamp(uv,0.,1.));
-      float alpha = closed.a * inside * motion.y;
-      color = mix(color, closed.rgb, alpha);
-      opacity = mix(opacity, 1., alpha);
-    }
     gl_FragColor = vec4(color, opacity);
   }`;
 
-function smooth(a, b, t) {
-  const x = Math.max(0, Math.min(1, (t-a)/(b-a)));
-  return x * x * (3 - 2 * x);
-}
-
-// Compute wind, breathing and blink curves just once per frame.
+// An eight-second periodic, gentle breeze: no blinking, breathing or camera motion.
+export const LOOP_SECONDS = 8;
 export function poses(time) {
-  const wind = Math.sin(time * .93 + .4);
-  const phase = (time + 3.7) % 7.9;
-  const blink = smooth(0, .09, phase) * (1 - smooth(.12, .27, phase));
+  const phase = (time % LOOP_SECONDS) * 2 * Math.PI / LOOP_SECONDS;
+  const wind = Math.sin(phase);
   return [
-    wind, wind * .85,
-    .8 * Math.sin(time * 1.14), .65 * Math.sin(time * .8 + 1),
-    2.3 * Math.sin(time * 1.32), blink
+    wind,
+    .78 * wind + .17 * Math.sin(2 * phase),
+    .60 * wind + .12 * Math.sin(2 * phase),
+    .8 * wind - .13 * Math.sin(2 * phase)
   ];
 }
 
@@ -70,7 +57,7 @@ export async function portraitTexture(image) {
   return { image, crop: [0, 0, 1672, 941] };
 }
 
-export function createCharacter(gl, base, blink) {
+export function createCharacter(gl, base) {
   const program = gl.createProgram(), buffer = gl.createBuffer();
   const shaders = [], textures = [];
   function dispose() {
@@ -118,9 +105,8 @@ export function createCharacter(gl, base, blink) {
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
     gl.uniform4fv(uniform("crop"), base.crop);
     texture(base.image, 0, "portrait");
-    texture(blink, 1, "eyelid");
     if (gl.getError() !== gl.NO_ERROR) throw new Error("Texture upload failed");
-    const view = uniform("view"), hair = uniform("hair"), motion = uniform("motion");
+    const view = uniform("view"), hair = uniform("hair");
     return {
       dispose,
       resize(bounds) {
@@ -128,9 +114,8 @@ export function createCharacter(gl, base, blink) {
         gl.uniform4fv(view, bounds);
       },
       draw(time) {
-        const [wind, topX, topY, rightY, breath, blink] = poses(time);
+        const [wind, topX, topY, rightY] = poses(time);
         gl.uniform4f(hair, wind, topX, topY, rightY);
-        gl.uniform2f(motion, breath, blink);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
     };
