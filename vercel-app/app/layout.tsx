@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: { default: "黄毅（Dae）· Agent infra 开发者", template: "%s · 黄毅 Dae" },
   description: DESC,
-  alternates: { canonical: "/", types: { "application/rss+xml": "/rss.xml" } },
+  alternates: { types: { "application/rss+xml": "/rss.xml" } },
   openGraph: { type: "website", locale: "zh_CN", url: SITE, siteName: "黄毅 · Dae", title: "黄毅（Dae）· Agent infra 开发者", description: DESC },
   twitter: { card: "summary_large_image" },
 };

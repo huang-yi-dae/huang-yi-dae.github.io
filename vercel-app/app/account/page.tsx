@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { pageMetadata } from "@/lib/site";
 import { currentUserId } from "@/lib/auth/session";
 import { accountRepository } from "@/lib/database/account-repository";
 import { authRepository } from "@/lib/database/auth-repository";
@@ -7,7 +8,7 @@ import LogoutButton from "@/components/logout-button";
 
 import posts from "../../../content/posts.json";
 
-export const metadata = { title: "个人中心", robots: { index: false } };
+export const metadata = pageMetadata("个人中心", "/account");
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {

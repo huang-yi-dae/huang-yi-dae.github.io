@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { pageMetadata } from "@/lib/site";
 import ProfileSettingsForm from "@/components/profile-settings-form";
 import { currentUserId } from "@/lib/auth/session";
 import { accountRepository } from "@/lib/database/account-repository";
 
-export const metadata = { title: "账号设置", robots: { index: false } };
+export const metadata = pageMetadata("账号设置", "/account/settings");
 export const dynamic = "force-dynamic";
 
 export default async function AccountSettingsPage() {
